@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion — {{ company.company_name|default:"BâtiPro Gestion" }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <div class="text-center mb-8">
+      <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white font-extrabold text-lg shadow-lg mb-4">BP</div>
+      <h1 class="text-2xl font-bold text-white tracking-tight">{{ company.company_name|default:"BâtiPro Négoce SARL" }}</h1>
+      <p class="text-sm text-slate-400 mt-1">{{ company.tagline|default:"Gestion commerciale, caisse, crédits, livraisons & stocks" }}</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-elevated p-6 sm:p-8 border border-slate-200">
+      <h2 class="text-lg font-bold text-slate-900 mb-1">Accès sécurisé</h2>
+      <p class="text-xs text-slate-500 mb-6">Connectez-vous avec votre identifiant personnel. Verrouillage automatique après 5 échecs.</p>
+
+      {% if error %}
+      <div class="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm font-medium text-red-800">{{ error }}</div>
+      {% endif %}
+
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div>
+          <label for="username" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">Identifiant</label>
+          <input id="username" name="username" type="text" required autofocus autocomplete="username" class="input-field" placeholder="ex. chef, facturier, caissier, stock, admin">
+        </div>
+        <div>
+          <label for="password" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">Mot de passe</label>
+          <input id="password" name="password" type="password" required autocomplete="current-password" class="input-field" placeholder="••••••••••••">
+        </div>
+        <button type="submit" class="btn-brand w-full py-2.5 text-sm">Se connecter</button>
+      </form>
+    </div>
+
+    <p class="text-center text-xs text-slate-500 mt-6">Cloisonnement RBAC 5 profils · Argon2id · Audit immuable PostgreSQL</p>
+  </div>
+</body>
+</html>

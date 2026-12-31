@@ -1,0 +1,20 @@
+from django.conf import settings
+from gestion.models import CompanySettings, Invoice, InvoiceStatus, Product
+from django.db.models import F
+
+
+def company_context(request):
+    try:
+        company = CompanySettings.get_solo()
+        pending_count = Invoice.objects.filter(status=InvoiceStatus.PENDING).count()
+        low_stock_count = Product.objects.filter(is_active=True, stock_qty__lte=F("alert_threshold")).count()
+    except Exception:
+        company = None
+        pending_count = 0
+        low_stock_count = 0
+    return {
+        "company": company,
+        "pending_invoices_badge": pending_count,
+        "low_stock_badge": low_stock_count,
+        "is_demo_sqlite": getattr(settings, "IS_DEMO_SQLITE_FALLBACK", False),
+    }

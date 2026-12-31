@@ -1,0 +1,99 @@
+{% extends "gestion/base.html" %}
+{% load batipro_tags %}
+{% block title %}Livraisons &amp; Transport{% endblock %}
+{% block page_title %}Livraisons Chantier &amp; Commissions Partenaire{% endblock %}
+
+{% block content %}
+<!-- Partner Summary Cards -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+  {% for ps in partner_summaries %}
+  <div class="card p-5 space-y-3">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="text-xs font-semibold uppercase text-slate-500">Partenaire transport</div>
+        <div class="text-base font-bold text-slate-900">{{ ps.partner.name }}</div>
+        <div class="text-xs text-slate-500">Taux contractuel : <strong>{{ ps.partner.default_commission_rate|pct }}</strong> · Tél : {{ ps.partner.contact_phone }}</div>
+      </div>
+      <div class="text-right">
+        <div class="text-xs text-amber-700 font-semibold">Solde à reverser</div>
+        <div class="text-xl font-extrabold text-amber-900 tabular-nums">{{ ps.balance_due|fcfa }}</div>
+      </div>
+    </div>
+    {% if can_settle_partner %}
+    <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+      <a href="{% url 'export_commissions' ps.partner.id %}?start={{ month_start_iso }}&end={{ today_iso }}" target="_blank" class="btn-secondary text-xs">État commissions PDF</a>
+      <a href="{% url 'export_commissions' ps.partner.id %}?start={{ month_start_iso }}&end={{ today_iso }}&format=xlsx" class="btn-primary text-xs">Exporter Excel (.xlsx)</a>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  {% if can_settle_partner and partner_summaries %}
+  <div class="card p-5 space-y-3">
+    <h2 class="text-sm font-bold text-slate-900">Enregistrer un reversement partenaire</h2>
+    <form method="post" class="grid grid-cols-2 gap-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="record_settlement">
+      <div class="col-span-2">
+        <select name="partner_id" class="input-field text-xs">
+          {% for ps in partner_summaries %}<option value="{{ ps.partner.id }}">{{ ps.partner.name }} (Dû : {{ ps.balance_due|fcfa }})</option>{% endfor %}
+        </select>
+      </div>
+      <div><label class="block text-[11px] text-slate-600 mb-1">Du</label><input type="date" name="period_start" value="{{ month_start_iso }}" required class="input-field text-xs"></div>
+      <div><label class="block text-[11px] text-slate-600 mb-1">Au</label><input type="date" name="period_end" value="{{ today_iso }}" required class="input-field text-xs"></div>
+      <div>
+        <select name="payment_method" class="input-field text-xs">
+          <option value="BANK_TRANSFER">Virement bancaire</option>
+          <option value="MOBILE_MONEY">Mobile Money</option>
+          <option value="CASH">Espèces</option>
+        </select>
+      </div>
+      <div><input type="text" name="payment_ref" placeholder="Réf. reversement" class="input-field text-xs"></div>
+      <div class="col-span-2"><button type="submit" class="btn-brand w-full text-xs">Solder les commissions de la période</button></div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Deliveries Table -->
+<div class="card p-5 space-y-3">
+  <h2 class="text-base font-bold text-slate-900">Suivi opérationnel des livraisons</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs text-left">
+      <thead class="text-slate-500 uppercase border-b border-slate-200">
+        <tr><th class="py-2 pr-3">Facture</th><th class="py-2 pr-3">Client / Chantier</th><th class="py-2 pr-3">Date prévue</th><th class="py-2 pr-3 text-right">Frais client</th><th class="py-2 pr-3 text-right">Part partenaire</th><th class="py-2 pr-3 text-right">Net entreprise</th><th class="py-2 pr-3">Statut</th><th class="py-2 text-right">BL</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for d in deliveries %}
+        <tr>
+          <td class="py-2.5 pr-3 font-mono font-bold">{{ d.invoice.invoice_number }}</td>
+          <td class="py-2.5 pr-3">
+            <div class="font-semibold text-slate-900">{{ d.invoice.customer.full_name }}</div>
+            <div class="text-slate-500">{{ d.delivery_address }} ({{ d.site_contact }})</div>
+          </td>
+          <td class="py-2.5 pr-3">{{ d.scheduled_date|date:"d/m/Y" }}</td>
+          <td class="py-2.5 pr-3 text-right tabular-nums font-semibold">{{ d.fee_billed_to_client|fcfa }}</td>
+          <td class="py-2.5 pr-3 text-right tabular-nums text-amber-800 font-semibold">{{ d.partner_commission_amount|fcfa }}</td>
+          <td class="py-2.5 pr-3 text-right tabular-nums text-emerald-700 font-semibold">{{ d.company_net_amount|fcfa }}</td>
+          <td class="py-2.5 pr-3">
+            <form method="post" class="inline-flex items-center gap-1">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="update_status">
+              <input type="hidden" name="delivery_id" value="{{ d.id }}">
+              <select name="status" onchange="this.form.submit()" class="rounded border border-slate-300 text-xs py-1 px-2 bg-white">
+                <option value="PENDING" {% if d.status == 'PENDING' %}selected{% endif %}>En attente</option>
+                <option value="IN_TRANSIT" {% if d.status == 'IN_TRANSIT' %}selected{% endif %}>En cours</option>
+                <option value="DELIVERED" {% if d.status == 'DELIVERED' %}selected{% endif %}>Livrée</option>
+              </select>
+            </form>
+          </td>
+          <td class="py-2.5 text-right"><a href="{% url 'pdf_delivery_note' d.id %}" target="_blank" class="font-semibold text-indigo-600 hover:underline">BL PDF</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="py-6 text-center text-slate-500">Aucune livraison enregistrée.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

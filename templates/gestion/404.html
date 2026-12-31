@@ -1,0 +1,10 @@
+{% extends "gestion/base.html" %}
+{% block title %}Page introuvable (404){% endblock %}
+{% block page_title %}Page introuvable{% endblock %}
+{% block content %}
+<div class="card p-8 max-w-lg mx-auto text-center space-y-4">
+  <div class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-700 font-bold text-xl">404</div>
+  <h2 class="text-xl font-bold text-slate-900">Ressource introuvable</h2>
+  <a href="{% url 'home' %}" class="btn-primary">Retour à l'accueil</a>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "gestion/base.html" %}
+{% load batipro_tags %}
+{% block title %}Paramètres &amp; Catalogue{% endblock %}
+{% block page_title %}Administration — Entreprise, Catalogue &amp; Utilisateurs{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- Company Profile -->
+  <div class="card p-5 space-y-3">
+    <h2 class="text-base font-bold text-slate-900">Identité de l'entreprise (en-têtes PDF)</h2>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_company">
+      <div><label class="block text-xs font-medium text-slate-600 mb-1">Raison sociale</label><input name="company_name" value="{{ company.company_name }}" required class="input-field"></div>
+      <div><label class="block text-xs font-medium text-slate-600 mb-1">Sous-titre / activité</label><input name="tagline" value="{{ company.tagline }}" class="input-field"></div>
+      <div><label class="block text-xs font-medium text-slate-600 mb-1">Adresse</label><input name="address" value="{{ company.address }}" class="input-field"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-medium text-slate-600 mb-1">Téléphone</label><input name="phone" value="{{ company.phone }}" class="input-field"></div>
+        <div><label class="block text-xs font-medium text-slate-600 mb-1">E-mail</label><input name="email" value="{{ company.email }}" class="input-field"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div><label class="block text-xs font-medium text-slate-600 mb-1">NIF</label><input name="nif" value="{{ company.nif }}" class="input-field"></div>
+        <div><label class="block text-xs font-medium text-slate-600 mb-1">RCCM</label><input name="rccm" value="{{ company.rccm }}" class="input-field"></div>
+        <div><label class="block text-xs font-medium text-slate-600 mb-1">Cooldown alertes (h)</label><input type="number" name="alert_cooldown_hours" value="{{ company.alert_cooldown_hours }}" min="1" class="input-field"></div>
+      </div>
+      <div><label class="block text-xs font-medium text-slate-600 mb-1">Mentions pied de page PDF</label><input name="pdf_footer" value="{{ company.pdf_footer }}" class="input-field"></div>
+      <button type="submit" class="btn-brand text-xs">Enregistrer les paramètres</button>
+    </form>
+  </div>
+
+  <!-- Operational Users -->
+  <div class="card p-5 space-y-4">
+    <h2 class="text-base font-bold text-slate-900">Comptes utilisateurs (5 profils)</h2>
+    <div class="space-y-2">
+      {% for u in users %}
+      <div class="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs">
+        <div>
+          <div class="font-semibold text-slate-900">{{ u.full_name }} <span class="font-mono text-slate-500">({{ u.username }})</span></div>
+          <div class="text-slate-500">{{ u.role.label }} · {{ u.email|default:"Sans e-mail" }}</div>
+        </div>
+        {% if u.id != request.user.id %}
+          {% if is_chef or u.role_code != 'CHEF_ENTREPRISE' %}
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="toggle_user">
+            <input type="hidden" name="user_id" value="{{ u.id }}">
+            <button type="submit" class="btn-secondary text-[11px] py-1 px-2">{% if u.is_active %}Désactiver{% else %}Activer{% endif %}</button>
+          </form>
+          {% endif %}
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <form method="post" class="pt-3 border-t border-slate-200 grid grid-cols-2 gap-2.5">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_user">
+      <div class="col-span-2 text-xs font-bold text-slate-800">Créer un compte opérationnel</div>
+      <input name="username" required placeholder="Identifiant" class="input-field text-xs">
+      <input name="full_name" required placeholder="Nom complet" class="input-field text-xs">
+      <input name="email" type="email" placeholder="E-mail (obligatoire Chef/Stock)" class="input-field text-xs">
+      <select name="role_code" class="input-field text-xs">
+        {% for r in roles %}<option value="{{ r.code }}">{{ r.label }}</option>{% endfor %}
+      </select>
+      <input name="password" type="password" minlength="10" required placeholder="Mot de passe (min 10 car.)" class="input-field text-xs col-span-2">
+      <button type="submit" class="btn-primary text-xs col-span-2">Créer le compte</button>
+    </form>
+  </div>
+</div>
+
+<!-- Catalog Prices & Thresholds -->
+<div class="card p-5 space-y-4">
+  <h2 class="text-base font-bold text-slate-900">Catalogue, tarifs unitaires et seuils d'alerte</h2>
+  <form method="post" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 pb-4 border-b border-slate-200">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="create_product">
+    <input name="sku" required placeholder="SKU (ex. CIM-50)" class="input-field text-xs">
+    <input name="name" required placeholder="Désignation" class="input-field text-xs sm:col-span-2">
+    <select name="category_id" class="input-field text-xs">{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+    <input name="unit" value="Unité" required placeholder="Unité" class="input-field text-xs">
+    <input name="unit_price" type="number" step="50" min="0" required placeholder="Prix FCFA" class="input-field text-xs">
+    <button type="submit" class="btn-brand text-xs">+ Ajouter</button>
+  </form>
+
+  <div class="space-y-2">
+    {% for p in products %}
+    <form method="post" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update_product">
+      <input type="hidden" name="product_id" value="{{ p.id }}">
+      <div class="min-w-0 flex-1">
+        <span class="font-mono font-semibold text-slate-600">{{ p.sku }}</span> — <span class="font-semibold text-slate-900">{{ p.name }}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="text-[11px] text-slate-500">Prix:</label>
+        <input type="number" name="unit_price" value="{{ p.unit_price|floatformat:0 }}" min="0" step="50" class="input-field w-28 text-xs tabular-nums">
+        <label class="text-[11px] text-slate-500">Seuil:</label>
+        <input type="number" name="alert_threshold" value="{{ p.alert_threshold|floatformat:0 }}" min="0" step="1" class="input-field w-20 text-xs tabular-nums">
+        <button type="submit" class="btn-secondary text-[11px] py-1.5 px-2.5">Sauver</button>
+      </div>
+    </form>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

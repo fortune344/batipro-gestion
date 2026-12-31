@@ -1,0 +1,186 @@
+{% extends "gestion/base.html" %}
+{% load batipro_tags %}
+{% block title %}Encaissement {{ invoice.invoice_number }}{% endblock %}
+{% block page_title %}Encaissement — {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="mb-2">
+  <a href="{% url 'caisse' %}" class="text-xs font-semibold text-indigo-600 hover:underline">← Retour à la file d'attente caisse</a>
+</div>
+
+{% if error_banner %}
+<div class="rounded-xl bg-red-50 border-2 border-red-300 p-4 text-sm font-semibold text-red-900" role="alert">
+  Opération bloquée : {{ error_banner }}
+</div>
+{% endif %}
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- Locked Invoice Details -->
+  <div class="lg:col-span-7 card p-5 space-y-4">
+    <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-200">
+      <div>
+        <div class="font-mono text-base font-extrabold text-slate-900">{{ invoice.invoice_number }}</div>
+        <div class="text-sm font-semibold text-slate-800 mt-0.5">{{ invoice.customer.full_name }}</div>
+        <div class="text-xs text-slate-500">{{ invoice.customer.get_type_display }} · Établie par {{ invoice.created_by.full_name }}</div>
+      </div>
+      <span class="badge {% if invoice.status == 'PAID' %}bg-emerald-100 text-emerald-800{% elif invoice.status == 'PARTIAL' %}bg-amber-100 text-amber-800{% else %}bg-indigo-100 text-indigo-800{% endif %}">
+        {{ invoice.display_status }}
+      </span>
+    </div>
+
+    {% if invoice.customer.type == 'GROS_CLIENT' %}
+    <div class="rounded-lg bg-indigo-50/70 border border-indigo-200 p-3 text-xs space-y-1">
+      <div class="flex justify-between font-semibold text-indigo-950">
+        <span>Situation crédit Gros Client</span>
+        <span>Plafond : {{ invoice.customer.credit_limit|fcfa }}</span>
+      </div>
+      <div class="flex justify-between text-indigo-900">
+        <span>Encours actuel : <strong>{{ invoice.customer.current_balance|fcfa }}</strong></span>
+        <span>Crédit disponible : <strong>{{ invoice.customer.available_credit|fcfa }}</strong></span>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs text-left">
+        <thead class="text-slate-500 uppercase border-b border-slate-200">
+          <tr><th class="py-2 pr-2">Article (verrouillé)</th><th class="py-2 pr-2 text-right">Qté</th><th class="py-2 pr-2 text-right">P.U.</th><th class="py-2 text-right">Total</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for item in invoice.items.all %}
+          <tr>
+            <td class="py-2.5 pr-2 font-medium text-slate-900">{{ item.product_name_snapshot }} <span class="text-slate-400 font-mono">({{ item.product_sku_snapshot }})</span></td>
+            <td class="py-2.5 pr-2 text-right tabular-nums">{{ item.quantity|qty }} {{ item.unit_snapshot }}</td>
+            <td class="py-2.5 pr-2 text-right tabular-nums">{{ item.unit_price_snapshot|fcfa }}</td>
+            <td class="py-2.5 text-right font-bold tabular-nums">{{ item.line_total|fcfa }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="rounded-lg bg-slate-50 border border-slate-200 p-4 space-y-1.5 text-sm">
+      <div class="flex justify-between text-slate-600"><span>Sous-total marchandises</span><span class="tabular-nums">{{ invoice.subtotal_goods|fcfa }}</span></div>
+      {% if invoice.delivery_fee > 0 %}
+      <div class="flex justify-between text-slate-600"><span>Frais livraison ({{ invoice.delivery.partner.name }})</span><span class="tabular-nums">{{ invoice.delivery_fee|fcfa }}</span></div>
+      {% endif %}
+      <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+        <span>TOTAL FACTURE</span><span class="tabular-nums">{{ invoice.total_amount|fcfa }}</span>
+      </div>
+      {% if invoice.status != 'PENDING' %}
+      <div class="flex justify-between text-emerald-700 font-semibold"><span>Déjà réglé</span><span class="tabular-nums">{{ invoice.paid_amount|fcfa }}</span></div>
+      <div class="flex justify-between text-amber-700 font-semibold"><span>Reste dû</span><span class="tabular-nums">{{ invoice.balance_due|fcfa }}</span></div>
+      {% endif %}
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <a href="{% url 'pdf_invoice' invoice.id %}" target="_blank" class="btn-secondary text-xs">Facture PDF (A4)</a>
+      {% if invoice.status == 'PAID' or invoice.status == 'PARTIAL' %}
+      <a href="{% url 'pdf_receipt' invoice.id %}" target="_blank" class="btn-brand text-xs">Télécharger Reçu &amp; Bon de sortie PDF</a>
+      {% endif %}
+      {% if invoice.delivery %}
+      <a href="{% url 'pdf_delivery_note' invoice.delivery.id %}" target="_blank" class="btn-secondary text-xs">Bon de livraison PDF</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Payment Form -->
+  <div class="lg:col-span-5">
+    {% if invoice.status == 'PENDING' and can_operate %}
+    <div class="card p-5 space-y-4">
+      <h2 class="text-base font-bold text-slate-900">Enregistrer le règlement</h2>
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">Mode de paiement</label>
+          <select id="pay-method" name="method" onchange="updatePayFields()" class="input-field">
+            <option value="CASH">Espèces (Cash)</option>
+            <option value="MOBILE_MONEY">Mobile Money (TMoney / Flooz)</option>
+            <option value="BANK_TRANSFER">Virement bancaire</option>
+            <option value="CREDIT">Vente à crédit intégral (0 FCFA acompte)</option>
+          </select>
+        </div>
+
+        <div id="amount-group">
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">Montant encaissé maintenant (FCFA)</label>
+          <input type="number" id="amount-paid" name="amount_paid" value="{{ invoice.total_amount|floatformat:0 }}" min="0" max="{{ invoice.total_amount|floatformat:0 }}" step="1" oninput="calcChange()" class="input-field font-bold text-base tabular-nums">
+        </div>
+
+        <div id="cash-group" class="space-y-2">
+          <label class="block text-xs font-medium text-slate-600">Montant remis par le client (Espèces — calcul monnaie)</label>
+          <input type="number" id="cash-tendered" name="cash_tendered" value="{{ invoice.total_amount|floatformat:0 }}" min="0" step="100" oninput="calcChange()" class="input-field tabular-nums">
+          <div class="text-xs font-semibold text-emerald-700">Monnaie à rendre : <span id="change-out" class="tabular-nums">0 FCFA</span></div>
+        </div>
+
+        <div id="momo-group" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Opérateur Mobile Money</label>
+            <input type="text" name="operator_name" placeholder="TMoney / Flooz" class="input-field">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ID / Référence de transaction</label>
+            <input type="text" name="transaction_ref" id="ref-input" placeholder="Ex. TM-2027-88412" class="input-field">
+          </div>
+        </div>
+
+        <div id="bank-group" class="hidden">
+          <label class="block text-xs font-medium text-slate-600 mb-1">Référence virement bancaire</label>
+          <input type="text" id="bank-ref-input" placeholder="Ex. VIR-ECOBANK-9921" oninput="document.getElementById('ref-input').value=this.value" class="input-field">
+          <p class="text-[11px] text-slate-500 mt-1">Le virement sera enregistré en statut « En attente de confirmation bancaire ».</p>
+        </div>
+
+        <label class="flex items-center gap-2 rounded-lg bg-slate-50 border border-slate-200 p-3 cursor-pointer">
+          <input type="checkbox" id="allow-credit" name="allow_credit" class="h-4 w-4 rounded border-slate-300 text-indigo-600">
+          <span class="text-xs font-medium text-slate-800">Autoriser un acompte + solde à crédit (Gros Client habilité uniquement)</span>
+        </label>
+
+        <button type="submit" class="btn-brand w-full py-3 text-sm">Valider l'encaissement &amp; sortir le stock</button>
+      </form>
+    </div>
+    {% else %}
+    <div class="card p-5 space-y-3">
+      <h2 class="text-sm font-bold text-slate-900">Historique des règlements sur cette facture</h2>
+      {% for p in invoice.payments.all %}
+      <div class="rounded-lg border border-slate-200 p-3 text-xs space-y-1">
+        <div class="flex justify-between font-bold text-slate-900">
+          <span>{{ p.get_method_display }}</span>
+          <span class="tabular-nums">{{ p.amount|fcfa }}</span>
+        </div>
+        <div class="text-slate-500">{{ p.paid_at|date:"d/m/Y H:i" }} · Caissier : {{ p.cashier.full_name }}</div>
+        {% if p.transaction_ref %}<div class="font-mono text-slate-600">Réf. : {{ p.transaction_ref }} ({{ p.get_bank_status_display }})</div>{% endif %}
+      </div>
+      {% empty %}
+      <p class="text-xs text-slate-500">Aucun règlement enregistré.</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function updatePayFields() {
+  const m = document.getElementById('pay-method')?.value;
+  if (!m) return;
+  document.getElementById('cash-group').classList.toggle('hidden', m !== 'CASH');
+  document.getElementById('momo-group').classList.toggle('hidden', m !== 'MOBILE_MONEY');
+  document.getElementById('bank-group').classList.toggle('hidden', m !== 'BANK_TRANSFER');
+  const amtEl = document.getElementById('amount-paid');
+  if (m === 'CREDIT') {
+    amtEl.value = 0;
+    document.getElementById('allow-credit').checked = true;
+  } else if (Number(amtEl.value) === 0) {
+    amtEl.value = {{ invoice.total_amount|floatformat:0 }};
+  }
+  calcChange();
+}
+function calcChange() {
+  const amt = parseFloat(document.getElementById('amount-paid')?.value) || 0;
+  const tend = parseFloat(document.getElementById('cash-tendered')?.value) || 0;
+  const ch = Math.max(0, Math.round(tend - amt));
+  const out = document.getElementById('change-out');
+  if (out) out.textContent = ch.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+}
+</script>
+{% endblock %}

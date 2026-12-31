@@ -1,0 +1,42 @@
+{% extends "gestion/base.html" %}
+{% block title %}Journal d'audit immuable{% endblock %}
+{% block page_title %}Journal d'Audit Immuable (Chef Exclusif){% endblock %}
+
+{% block content %}
+<div class="card p-5 space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-base font-bold text-slate-900">Historique append-only protégé par trigger PostgreSQL</h2>
+      <p class="text-xs text-slate-500">Aucune ligne ne peut être modifiée ni supprimée, même par l'Administrateur.</p>
+    </div>
+    <form method="get" class="flex flex-wrap gap-2">
+      <input type="search" name="action" value="{{ action_q }}" placeholder="Action, entité..." class="input-field w-44 text-xs">
+      <select name="role" class="input-field w-40 text-xs">
+        <option value="">Tous les rôles</option>
+        {% for code, label in roles %}<option value="{{ code }}" {% if role_q == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn-secondary text-xs">Filtrer</button>
+    </form>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs text-left">
+      <thead class="text-slate-500 uppercase border-b border-slate-200">
+        <tr><th class="py-2 pr-3">Date / Heure</th><th class="py-2 pr-3">Utilisateur</th><th class="py-2 pr-3">Rôle</th><th class="py-2 pr-3">Action</th><th class="py-2 pr-3">Entité</th><th class="py-2">Détails</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for log in logs %}
+        <tr>
+          <td class="py-2 pr-3 whitespace-nowrap font-mono text-[11px] text-slate-600">{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
+          <td class="py-2 pr-3 font-semibold text-slate-900">{{ log.user.username|default:"SYSTEM" }}</td>
+          <td class="py-2 pr-3"><span class="badge bg-slate-100 text-slate-700">{{ log.user_role }}</span></td>
+          <td class="py-2 pr-3 font-mono font-semibold text-indigo-700">{{ log.action }}</td>
+          <td class="py-2 pr-3 text-slate-600">{{ log.entity_type }}</td>
+          <td class="py-2 font-mono text-[11px] text-slate-600 max-w-xs truncate">{{ log.new_values|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

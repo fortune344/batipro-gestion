@@ -1,0 +1,153 @@
+{% extends "gestion/base.html" %}
+{% load batipro_tags %}
+{% block title %}Stocks &amp; Alertes{% endblock %}
+{% block page_title %}Stocks en Temps Réel &amp; Alertes E-mail{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+  <div class="card p-4">
+    <div class="text-xs font-semibold uppercase text-slate-500">Articles actifs</div>
+    <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ products|length }}</div>
+  </div>
+  <div class="card p-4">
+    <div class="text-xs font-semibold uppercase text-slate-500">Sous seuil critique</div>
+    <div class="text-2xl font-extrabold {% if low_stock_count > 0 %}text-red-600{% else %}text-emerald-600{% endif %} mt-1 tabular-nums">{{ low_stock_count }}</div>
+  </div>
+  <div class="card p-4">
+    <div class="text-xs font-semibold uppercase text-slate-500">Valeur estimée du stock</div>
+    <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ stock_value|fcfa }}</div>
+  </div>
+</div>
+
+<!-- Stock Table -->
+<div class="card p-5 space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="text-base font-bold text-slate-900">État des stocks en direct</h2>
+    <form method="get" class="flex gap-2">
+      <input type="search" name="q" value="{{ q }}" placeholder="SKU, article, catégorie..." class="input-field w-52">
+      <button type="submit" class="btn-secondary">Filtrer</button>
+    </form>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs text-left">
+      <thead class="text-slate-500 uppercase border-b border-slate-200">
+        <tr><th class="py-2 pr-3">Réf.</th><th class="py-2 pr-3">Article</th><th class="py-2 pr-3">Catégorie</th><th class="py-2 pr-3 text-right">Prix U.</th><th class="py-2 pr-3 text-right">Stock</th><th class="py-2 pr-3 text-right">Seuil</th><th class="py-2 text-right">État</th></tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for p in products %}
+        <tr>
+          <td class="py-2.5 pr-3 font-mono font-semibold text-slate-700">{{ p.sku }}</td>
+          <td class="py-2.5 pr-3 font-semibold text-slate-900">{{ p.name }}</td>
+          <td class="py-2.5 pr-3 text-slate-500">{{ p.category.name }}</td>
+          <td class="py-2.5 pr-3 text-right tabular-nums">{{ p.unit_price|fcfa }}</td>
+          <td class="py-2.5 pr-3 text-right font-bold tabular-nums">{{ p.stock_qty|qty }} {{ p.unit }}</td>
+          <td class="py-2.5 pr-3 text-right tabular-nums text-slate-500">{{ p.alert_threshold|qty }}</td>
+          <td class="py-2.5 text-right">
+            {% if p.is_out_of_stock %}
+            <span class="badge bg-red-100 text-red-800">Rupture</span>
+            {% elif p.is_low_stock %}
+            <span class="badge bg-amber-100 text-amber-800">Seuil critique</span>
+            {% else %}
+            <span class="badge bg-emerald-100 text-emerald-800">OK</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if can_write_stock %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <!-- Supplier Entry -->
+  <div class="card p-5 space-y-3">
+    <h2 class="text-sm font-bold text-slate-900">Enregistrer une entrée fournisseur</h2>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="supplier_entry">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Article</label>
+        <select name="product_id" required class="input-field text-xs">
+          {% for p in products %}<option value="{{ p.id }}">{{ p.sku }} — {{ p.name }} (Actuel : {{ p.stock_qty|qty }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-medium text-slate-600 mb-1">Quantité reçue</label><input type="number" name="quantity" step="any" min="0.1" required class="input-field tabular-nums"></div>
+        <div><label class="block text-xs font-medium text-slate-600 mb-1">N° BL Fournisseur</label><input type="text" name="reference_id" required placeholder="BL-CIM-2027-01" class="input-field"></div>
+      </div>
+      <div><label class="block text-xs font-medium text-slate-600 mb-1">Fournisseur</label><input type="text" name="supplier_name" required placeholder="CIMTOGO / WACEM / Grossiste Lomé" class="input-field"></div>
+      <button type="submit" class="btn-brand w-full text-xs">Valider l'entrée en stock</button>
+    </form>
+  </div>
+
+  <!-- Physical Inventory Adjustment -->
+  <div class="card p-5 space-y-3">
+    <h2 class="text-sm font-bold text-slate-900">Ajustement d'inventaire physique (motif obligatoire)</h2>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="inventory_adjust">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Article compté</label>
+        <select name="product_id" required class="input-field text-xs">
+          {% for p in products %}<option value="{{ p.id }}">{{ p.sku }} — {{ p.name }} (Théorique : {{ p.stock_qty|qty }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block text-xs font-medium text-slate-600 mb-1">Quantité réelle comptée</label><input type="number" name="counted_qty" step="any" min="0" required class="input-field tabular-nums"></div>
+        <div><label class="block text-xs font-medium text-slate-600 mb-1">Référence inventaire</label><input type="text" name="reference_id" value="INV-2027" class="input-field"></div>
+      </div>
+      <div><label class="block text-xs font-medium text-slate-600 mb-1">Motif de l'écart (obligatoire)</label><input type="text" name="reason" minlength="5" required placeholder="Ex. 2 sacs percés lors de la manutention" class="input-field"></div>
+      <button type="submit" class="btn-primary w-full text-xs">Enregistrer la régularisation</button>
+    </form>
+  </div>
+</div>
+
+<!-- Movements & Alert Logs -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="card p-5 space-y-3">
+    <h2 class="text-sm font-bold text-slate-900">Mouvements de stock (append-only)</h2>
+    <div class="space-y-2 max-h-80 overflow-y-auto">
+      {% for mv in movements %}
+      <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-semibold text-slate-900 truncate">{{ mv.product.name }}</div>
+          <div class="text-slate-500">{{ mv.get_type_display }} · {{ mv.reference_id }} · {{ mv.created_at|date:"d/m H:i" }}</div>
+        </div>
+        <span class="font-mono font-bold shrink-0 {% if mv.qty_delta > 0 %}text-emerald-700{% else %}text-red-700{% endif %}">
+          {% if mv.qty_delta > 0 %}+{% endif %}{{ mv.qty_delta|qty }} → {{ mv.qty_after|qty }}
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card p-5 space-y-3">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900">Journal des alertes e-mail (Chef &amp; Stock exclusif)</h2>
+        <p class="text-[11px] text-slate-500">Aucun autre profil ne reçoit ces notifications.</p>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="run_alerts">
+        <button type="submit" class="btn-secondary text-[11px] py-1 px-2.5">Exécuter worker</button>
+      </form>
+    </div>
+    <div class="space-y-2 max-h-80 overflow-y-auto">
+      {% for al in alert_logs %}
+      <div class="rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs">
+        <div class="flex justify-between">
+          <span class="font-semibold text-slate-900">{{ al.product.sku }} — {{ al.product.name }}</span>
+          <span class="badge {% if al.status == 'SENT' %}bg-emerald-100 text-emerald-800{% else %}bg-red-100 text-red-800{% endif %}">{{ al.get_status_display }}</span>
+        </div>
+        <div class="text-slate-500 mt-0.5">Vers {{ al.recipient_email }} ({{ al.recipient_role }}) · Reste {{ al.stock_qty_at_trigger|qty }} · {{ al.sent_at|date:"d/m/Y H:i" }}</div>
+      </div>
+      {% empty %}
+      <p class="text-xs text-slate-500">Aucune alerte e-mail déclenchée pour le moment.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

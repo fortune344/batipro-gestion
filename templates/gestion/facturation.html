@@ -1,0 +1,263 @@
+{% extends "gestion/base.html" %}
+{% load batipro_tags %}
+{% block title %}Poste Facturation{% endblock %}
+{% block page_title %}Poste Facturation (Étape 1){% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+  <!-- Invoice Builder -->
+  <div class="xl:col-span-7 space-y-5">
+    <div class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Nouvelle facture client</h2>
+          <p class="text-xs text-slate-500">Le stock est vérifié en direct et sera décrémenté uniquement après encaissement en caisse.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('new-client-modal').classList.remove('hidden')" class="btn-secondary text-xs">+ Nouveau client standard</button>
+      </div>
+
+      <form method="post" id="invoice-form" class="space-y-5">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_invoice">
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">Client</label>
+          <select name="customer_id" required class="input-field">
+            {% for c in customers %}
+            <option value="{{ c.id }}">{{ c.full_name }} — {{ c.get_type_display }}{% if c.credit_allowed %} (Crédit dispo : {{ c.available_credit|fcfa }}){% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Instant HTMX Product Search -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold uppercase tracking-wide text-slate-600">Recherche rapide d'articles</label>
+          <input type="search" name="q" placeholder="Tapez ciment, fer, gravier, SKU..."
+                 hx-get="{% url 'product_search_partial' %}"
+                 hx-trigger="keyup changed delay:200ms, focus"
+                 hx-target="#search-results"
+                 class="input-field">
+          <div id="search-results" class="max-h-52 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100 bg-slate-50/50">
+            {% include "gestion/partials/product_search_results.html" with products=products %}
+          </div>
+        </div>
+
+        <!-- Selected Lines -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-600">Lignes de la facture</span>
+            <span id="cart-count" class="text-xs text-slate-500">0 article</span>
+          </div>
+          <div id="cart-lines" class="space-y-2"></div>
+          <div id="cart-empty" class="rounded-lg border border-dashed border-slate-300 p-4 text-center text-xs text-slate-500">
+            Cliquez sur un article ci-dessus pour l'ajouter à la facture.
+          </div>
+        </div>
+
+        <!-- Optional Delivery -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+          <label class="flex items-center gap-2.5 cursor-pointer">
+            <input type="checkbox" id="enable_delivery" name="enable_delivery" onchange="toggleDelivery(this.checked)" class="h-4 w-4 rounded border-slate-300 text-indigo-600">
+            <span class="text-sm font-semibold text-slate-900">Inclure une livraison chantier (Partenaire transport)</span>
+          </label>
+          <div id="delivery-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Partenaire transport</label>
+              <select name="partner_id" class="input-field">
+                {% for pt in partners %}
+                <option value="{{ pt.id }}">{{ pt.name }} (Commission {{ pt.default_commission_rate|pct }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Adresse précise du chantier</label>
+              <input type="text" name="delivery_address" class="input-field" placeholder="Ex. Quartier Agoè-Assiyéyé, Lot 42">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Contact sur site</label>
+              <input type="text" name="site_contact" class="input-field" placeholder="+228 90 00 00 00">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Date souhaitée</label>
+              <input type="date" name="scheduled_date" value="{{ today_iso }}" class="input-field">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Frais de livraison facturés au client (FCFA — 100 % répercutés)</label>
+              <input type="number" step="100" min="0" id="delivery_fee_input" name="delivery_fee" oninput="recalcTotals()" class="input-field" placeholder="25000">
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary & Submit -->
+        <div class="rounded-xl bg-slate-900 text-white p-4 space-y-1.5">
+          <div class="flex justify-between text-xs text-slate-300">
+            <span>Sous-total marchandises</span>
+            <span id="sum-goods" class="tabular-nums font-medium">0 FCFA</span>
+          </div>
+          <div class="flex justify-between text-xs text-slate-300">
+            <span>Frais de livraison</span>
+            <span id="sum-delivery" class="tabular-nums font-medium">0 FCFA</span>
+          </div>
+          <div class="flex justify-between text-base font-extrabold pt-2 border-t border-slate-700">
+            <span>TOTAL NET À PAYER</span>
+            <span id="sum-total" class="tabular-nums text-indigo-300">0 FCFA</span>
+          </div>
+        </div>
+
+        <button type="submit" id="submit-invoice-btn" class="btn-brand w-full py-3 text-sm" disabled>
+          Émettre la facture (En attente de caisse)
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Recent Invoices -->
+  <div class="xl:col-span-5">
+    <div class="card p-5">
+      <h2 class="text-base font-bold text-slate-900 mb-3">Factures récentes</h2>
+      <div class="space-y-2.5">
+        {% for inv in recent_invoices %}
+        <div class="rounded-lg border border-slate-200 p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-mono text-xs font-bold text-slate-900">{{ inv.invoice_number }}</div>
+              <div class="text-xs font-medium text-slate-700 truncate">{{ inv.customer.full_name }}</div>
+              <div class="text-[11px] text-slate-500">{{ inv.created_at|date:"d/m/Y H:i" }}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-bold text-slate-900 tabular-nums">{{ inv.total_amount|fcfa }}</div>
+              <span class="badge {% if inv.status == 'PAID' %}bg-emerald-100 text-emerald-800{% elif inv.status == 'PARTIAL' %}bg-amber-100 text-amber-800{% elif inv.status == 'CANCELLED' %}bg-slate-200 text-slate-600{% else %}bg-indigo-100 text-indigo-800{% endif %}">
+                {{ inv.display_status }}
+              </span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-100 text-xs">
+            <a href="{% url 'pdf_invoice' inv.id %}?format=A4" target="_blank" class="font-semibold text-indigo-600 hover:underline">PDF A4</a>
+            <span class="text-slate-300">·</span>
+            <a href="{% url 'pdf_invoice' inv.id %}?format=A5" target="_blank" class="font-semibold text-indigo-600 hover:underline">PDF A5</a>
+            {% if inv.delivery %}
+            <span class="text-slate-300">·</span>
+            <a href="{% url 'pdf_delivery_note' inv.delivery.id %}" target="_blank" class="font-semibold text-slate-700 hover:underline">Bon livraison</a>
+            {% endif %}
+            {% if inv.status == 'PENDING' %}
+            <form method="post" class="ml-auto inline" onsubmit="return confirm('Annuler cette facture en attente ?')">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="cancel_invoice">
+              <input type="hidden" name="invoice_id" value="{{ inv.id }}">
+              <input type="hidden" name="reason" value="Annulation demandée avant passage en caisse">
+              <button type="submit" class="text-red-600 hover:underline font-medium">Annuler</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <p class="text-xs text-slate-500">Aucune facture émise.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Create Standard Customer Modal -->
+<div id="new-client-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/60">
+  <div class="bg-white rounded-xl max-w-md w-full p-6 space-y-4 shadow-xl">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-bold text-slate-900">Nouveau client standard</h3>
+      <button type="button" onclick="document.getElementById('new-client-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">✕</button>
+    </div>
+    <form method="post" class="space-y-3">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_customer">
+      <div><label class="block text-xs font-medium text-slate-600 mb-1">Nom complet</label><input name="full_name" required class="input-field"></div>
+      <div><label class="block text-xs font-medium text-slate-600 mb-1">Téléphone</label><input name="phone" class="input-field" placeholder="+228 90 ..."></div>
+      <div><label class="block text-xs font-medium text-slate-600 mb-1">Adresse</label><input name="address" class="input-field"></div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="document.getElementById('new-client-modal').classList.add('hidden')" class="btn-secondary">Annuler</button>
+        <button type="submit" class="btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const PRODUCTS = {{ products_json|safe }};
+const prodMap = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+const cart = new Map();
+
+function fmtFcfa(n) {
+  return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+}
+
+function addProductToCart(id) {
+  const p = prodMap[id];
+  if (!p) return;
+  const maxStock = parseFloat(p.stock);
+  if (maxStock <= 0) { alert('Article en rupture de stock.'); return; }
+  const current = cart.get(id) || 0;
+  if (current + 1 > maxStock) { alert('Quantité maximale disponible atteinte (' + maxStock + ').'); return; }
+  cart.set(id, current + 1);
+  renderCart();
+}
+
+function updateCartQty(id, val) {
+  const p = prodMap[id];
+  const q = parseFloat(val);
+  if (isNaN(q) || q <= 0) { cart.delete(id); renderCart(); return; }
+  const maxStock = parseFloat(p.stock);
+  cart.set(id, Math.min(q, maxStock));
+  renderCart();
+}
+
+function removeCartLine(id) { cart.delete(id); renderCart(); }
+
+function toggleDelivery(on) {
+  document.getElementById('delivery-fields').classList.toggle('hidden', !on);
+  recalcTotals();
+}
+
+function recalcTotals() {
+  let goods = 0;
+  for (const [id, q] of cart.entries()) {
+    goods += q * parseFloat(prodMap[id].price);
+  }
+  const delOn = document.getElementById('enable_delivery').checked;
+  const fee = delOn ? (parseFloat(document.getElementById('delivery_fee_input').value) || 0) : 0;
+  document.getElementById('sum-goods').textContent = fmtFcfa(goods);
+  document.getElementById('sum-delivery').textContent = fmtFcfa(fee);
+  document.getElementById('sum-total').textContent = fmtFcfa(goods + fee);
+  document.getElementById('submit-invoice-btn').disabled = cart.size === 0;
+}
+
+function renderCart() {
+  const container = document.getElementById('cart-lines');
+  const empty = document.getElementById('cart-empty');
+  document.getElementById('cart-count').textContent = cart.size + ' article(s)';
+  empty.classList.toggle('hidden', cart.size > 0);
+  container.innerHTML = '';
+  for (const [id, q] of cart.entries()) {
+    const p = prodMap[id];
+    const lineTotal = q * parseFloat(p.price);
+    const row = document.createElement('div');
+    row.className = 'flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5';
+    row.innerHTML = `
+      <input type="hidden" name="product_id[]" value="${p.id}">
+      <div class="min-w-0 flex-1">
+        <div class="text-xs font-semibold text-slate-900 truncate">${p.name}</div>
+        <div class="text-[11px] text-slate-500">${fmtFcfa(parseFloat(p.price))} / ${p.unit} · Dispo : ${p.stock}</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <input type="number" name="quantity[]" value="${q}" min="0.5" max="${p.stock}" step="any"
+               onchange="updateCartQty('${p.id}', this.value)"
+               class="w-20 rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold text-right tabular-nums">
+        <span class="text-xs font-bold text-slate-900 w-24 text-right tabular-nums">${fmtFcfa(lineTotal)}</span>
+        <button type="button" onclick="removeCartLine('${p.id}')" class="text-slate-400 hover:text-red-600 px-1" aria-label="Retirer">✕</button>
+      </div>
+    `;
+    container.appendChild(row);
+  }
+  recalcTotals();
+}
+</script>
+{% endblock %}
