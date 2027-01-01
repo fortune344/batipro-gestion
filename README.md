@@ -1,6 +1,6 @@
 # BâtiPro Gestion — Plateforme de Gestion Commerciale, Caisse, Stocks, Crédits & Livraisons
 
-Application web professionnelle réalisée en **Django 5.2 + Django REST Framework + PostgreSQL 16/17 + HTMX + Tailwind CSS**, conçue pour digitaliser intégralement une entreprise de construction et de négoce de matériaux à Lomé (Togo) en remplacement d'Excel.
+Application web professionnelle réalisée en **Django 5.2 + Django REST Framework + PostgreSQL 16+ (dont PostgreSQL 19 sur Neon) + HTMX + Tailwind CSS**, conçue pour digitaliser intégralement une entreprise de construction et de négoce de matériaux à Lomé (Togo) en remplacement d'Excel.
 
 ## Architecture en couches
 - **Présentation (Web + Mobile responsive)** : Templates Django + HTMX + Tailwind CSS (build minifié servi par WhiteNoise) + Chart.js pour le tableau de bord Direction. Interfaces adaptées à chaque rôle.
@@ -35,10 +35,20 @@ Couvre : calculs `Decimal`, numérotation sans trou, 4 modes de paiement, plafon
 
 ## Déploiement
 ### Option A — Cloud gratuit (Vercel + PostgreSQL Neon)
-1. Relier le dépôt GitHub à Vercel (runtime Python WSGI via `vercel.json`).
-2. Configurer les variables chiffrées sur Vercel : `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, `DATABASE_URL` (Neon PostgreSQL), `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `CRON_SECRET`, `APP_BASE_URL`.
-3. Exécuter `python manage.py migrate && python manage.py setup_pg_roles && python manage.py seed_demo` contre la base Neon.
-4. Optionnel : renseigner `APP_URL` et `CRON_SECRET` dans les secrets GitHub Actions pour activer le worker d'alertes toutes les 15 minutes (`.github/workflows/alert-worker.yml`).
+1. Relier le dépôt GitHub à Vercel (runtime Python WSGI via `vercel.json`). Chaque push sur `main` déclenche le déploiement.
+2. Avec la connexion **directe** Neon (rôle propriétaire, sans `-pooler` dans l'hôte), initialiser la base :
+   ```bash
+   python manage.py migrate --noinput
+   APP_SERVICE_PASSWORD="..." python manage.py setup_pg_roles
+   python manage.py seed_demo   # uniquement pour un environnement de démonstration
+   ```
+   `setup_pg_roles` crée `app_service_user` s'il n'existe pas, ou met à jour son mot de passe lorsque `APP_SERVICE_PASSWORD` est défini (20 caractères minimum, générer un mot de passe aléatoire fort). Sans cette variable, la commande met seulement à jour les privilèges du rôle existant. Le propriétaire n'a pas besoin d'être superutilisateur, mais doit pouvoir créer des rôles. Ne pas ajouter ce rôle applicatif au groupe `neon_superuser`. Relancer `setup_pg_roles` après toute migration créant de nouvelles tables.
+3. Configurer les variables chiffrées Vercel pour **production** et **preview** :
+   - `DATABASE_URL` : chaîne **pooler** Neon du rôle `app_service_user`, avec `sslmode=require`. Ne jamais utiliser le rôle propriétaire pour servir l'application.
+   - `DB_CONN_MAX_AGE=0` et `DB_DISABLE_SERVER_SIDE_CURSORS=True` : adaptés au pooler Neon en mode transaction.
+   - `DJANGO_SECRET_KEY`, `DJANGO_DEBUG=False`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `CRON_SECRET`, `APP_BASE_URL`.
+4. Déployer ou redéployer pour prendre en compte les variables. Sur Vercel (ou avec `DJANGO_ENV=production`), l'absence de `DATABASE_URL` ou une base autre que PostgreSQL fait échouer le démarrage. SQLite reste réservé au développement local. Ne jamais stocker de chaîne de connexion réelle dans le dépôt.
+5. Optionnel : renseigner `APP_URL` et `CRON_SECRET` dans les secrets GitHub Actions pour activer le worker d'alertes toutes les 15 minutes (`.github/workflows/alert-worker.yml`).
 
 ### Option B — Serveur local en boutique (Docker Compose)
 ```bash

@@ -155,11 +155,6 @@
         </div>
       </header>
 
-      {% if is_demo_sqlite %}
-      <div class="bg-amber-50 border-b border-amber-200 px-4 sm:px-6 py-2 text-xs text-amber-900">
-        <strong>Mode aperçu temporaire :</strong> connectez la variable <code class="font-mono">DATABASE_URL</code> (PostgreSQL Neon) sur Vercel pour activer la persistance et les triggers SQL en production.
-      </div>
-      {% endif %}
 
       <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
         {% if messages %}

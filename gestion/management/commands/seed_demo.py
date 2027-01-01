@@ -77,10 +77,6 @@ class Command(BaseCommand):
             ("stock", "Yao Agbeko (Magasinier)", options["stock_email"], RoleCode.GESTIONNAIRE_STOCK),
         ]
 
-        # Deterministic demo password fallback ONLY when running in Vercel ephemeral SQLite fallback
-        is_vercel_ephemeral = bool(os.environ.get("VERCEL")) and not bool(os.environ.get("DATABASE_URL"))
-        env_demo_pass = os.environ.get("DEMO_DEFAULT_PASSWORD", "")
-
         users = {}
         generated_lines = [
             "====================================================================",
@@ -93,7 +89,7 @@ class Command(BaseCommand):
             if existing:
                 users[rcode] = existing
                 continue
-            pwd = env_demo_pass if (is_vercel_ephemeral and env_demo_pass) else _gen_password(14)
+            pwd = _gen_password(14)
             u = User.objects.create_user(
                 username=uname,
                 full_name=fname,
@@ -111,7 +107,7 @@ class Command(BaseCommand):
             generated_lines.append("")
 
         creds_file = options["creds_file"]
-        if len(generated_lines) > 4 and not is_vercel_ephemeral:
+        if len(generated_lines) > 4:
             try:
                 with open(creds_file, "w", encoding="utf-8") as fh:
                     fh.write("\n".join(generated_lines))

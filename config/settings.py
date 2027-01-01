@@ -2,6 +2,8 @@ import os
 from datetime import timedelta
 from pathlib import Path
 import dj_database_url
+from urllib.parse import urlsplit
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -45,7 +47,6 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "gestion.middleware.DemoAutoBootstrapMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -71,22 +72,51 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 IS_DEMO_SQLITE_FALLBACK = False
+IS_PRODUCTION = IS_VERCEL or os.environ.get("DJANGO_ENV", "").strip().lower() == "production"
+
+
+def _env_bool(name, default):
+    value = os.environ.get(name, "").strip().lower()
+    if not value:
+        return default
+    if value in ("1", "true", "yes", "on"):
+        return True
+    if value in ("0", "false", "no", "off"):
+        return False
+    raise ImproperlyConfigured(f"{name} doit être un booléen (True ou False).")
+
+
+if IS_PRODUCTION and not DATABASE_URL:
+    raise ImproperlyConfigured("DATABASE_URL est obligatoire en production (PostgreSQL).")
 
 if DATABASE_URL:
+    is_postgres = DATABASE_URL.startswith(("postgres://", "postgresql://", "pgsql://", "postgis://"))
+    if IS_PRODUCTION and not is_postgres:
+        raise ImproperlyConfigured("DATABASE_URL doit pointer vers PostgreSQL en production.")
+    db_host = urlsplit(DATABASE_URL).hostname or ""
+    is_pooled = "-pooler." in db_host
+    default_max_age = 0 if (IS_VERCEL or is_pooled) else 600
+    try:
+        conn_max_age = int(os.environ.get("DB_CONN_MAX_AGE", "").strip() or default_max_age)
+    except ValueError:
+        raise ImproperlyConfigured("DB_CONN_MAX_AGE doit être un nombre entier de secondes.") from None
+    if conn_max_age < 0:
+        raise ImproperlyConfigured("DB_CONN_MAX_AGE doit être positif ou nul.")
     DATABASES = {
         "default": dj_database_url.parse(
             DATABASE_URL,
-            conn_max_age=600 if not IS_VERCEL else 0,
-            ssl_require=DATABASE_URL.startswith("postgres") and "localhost" not in DATABASE_URL and "127.0.0.1" not in DATABASE_URL,
+            conn_max_age=conn_max_age,
+            disable_server_side_cursors=_env_bool("DB_DISABLE_SERVER_SIDE_CURSORS", is_pooled),
+            ssl_require=is_postgres and db_host not in ("localhost", "127.0.0.1", "::1"),
         )
     }
 else:
+    # Développement local uniquement.
     IS_DEMO_SQLITE_FALLBACK = True
-    sqlite_path = Path("/tmp/batipro_demo.sqlite3") if IS_VERCEL else (BASE_DIR / "db.sqlite3")
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": str(sqlite_path),
+            "NAME": str(BASE_DIR / "db.sqlite3"),
         }
     }
 
