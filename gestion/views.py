@@ -1,3 +1,4 @@
+import re
 import json
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
@@ -7,7 +8,8 @@ from django.contrib.auth import login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import F, Q, Sum
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -219,6 +221,72 @@ def dashboard_view(request):
             "bank": str(active_treasury["BANK_TRANSFER_CONFIRMED"]),
         }),
     })
+
+    # Données enrichies pour graphiques SVG Latérite (période précédente en fantôme, nb factures, moyenne, sparklines, %)
+    from django.db.models import Count
+    from django.db.models.functions import TruncDate
+
+    today_start = now_local.replace(hour=0, minute=0, second=0, microsecond=0)
+    today_date = today_start.date()
+    start_28d = today_start - timedelta(days=27)
+
+    daily_rows = (
+        Invoice.objects.filter(status__in=validated_statuses, validated_at__gte=start_28d)
+        .annotate(day=TruncDate("validated_at"))
+        .values("day")
+        .annotate(total=Sum("subtotal_goods"), cnt=Count("id"))
+    )
+    day_map = {r["day"]: {"total": float(r["total"] or 0), "cnt": int(r["cnt"] or 0)} for r in daily_rows}
+
+    FR_M = {1:"janv.",2:"févr.",3:"mars",4:"avr.",5:"mai",6:"juin",7:"juil.",8:"août",9:"sept.",10:"oct.",11:"nov.",12:"déc."}
+    sales_series = []
+    for i in range(13, -1, -1):
+        d = today_date - timedelta(days=i)
+        prev_d = d - timedelta(days=14)
+        cur = day_map.get(d, {"total": 0.0, "cnt": 0})
+        prv = day_map.get(prev_d, {"total": 0.0, "cnt": 0})
+        sales_series.append({
+            "iso": d.isoformat(),
+            "label": d.strftime("%d/%m"),
+            "full_date": f"{d.day} {FR_M[d.month]} {d.year}",
+            "amount": cur["total"],
+            "count": cur["cnt"],
+            "prev_amount": prv["total"],
+            "prev_count": prv["cnt"],
+            "prev_date": f"{prev_d.day} {FR_M[prev_d.month]}",
+        })
+
+    avg_daily = round(sum(x["amount"] for x in sales_series) / len(sales_series), 2) if sales_series else 0.0
+
+    # Variations réelles par rapport à la période précédente (masquées si période précédente = 0)
+    if active_period == "30d":
+        prev_start = since_30d - timedelta(days=30)
+        prev_ca = _sum_revenue(Invoice.objects.filter(status__in=validated_statuses, validated_at__gte=prev_start, validated_at__lt=since_30d))
+    else:
+        month_start = today_start.replace(day=1)
+        prev_month_end = month_start
+        prev_month_start = (month_start - timedelta(days=1)).replace(day=1)
+        prev_ca = _sum_revenue(Invoice.objects.filter(status__in=validated_statuses, validated_at__gte=prev_month_start, validated_at__lt=prev_month_end))
+
+    ca_delta_pct = None
+    if prev_ca > zero:
+        ca_delta_pct = round(float((active_ca - prev_ca) / prev_ca * 100), 1)
+
+    since_7d = today_start - timedelta(days=6)
+    prev_7d_start = since_7d - timedelta(days=7)
+    ca_7d_cur = _sum_revenue(Invoice.objects.filter(status__in=validated_statuses, validated_at__gte=since_7d))
+    ca_7d_prev = _sum_revenue(Invoice.objects.filter(status__in=validated_statuses, validated_at__gte=prev_7d_start, validated_at__lt=since_7d))
+    activity_7d_delta_pct = None
+    if ca_7d_prev > zero:
+        activity_7d_delta_pct = round(float((ca_7d_cur - ca_7d_prev) / ca_7d_prev * 100), 1)
+
+    data.update({
+        "sales_series_json": json.dumps({"days": sales_series, "avg": avg_daily}),
+        "ca_sparkline_json": json.dumps([x["amount"] for x in sales_series]),
+        "activity_7d_sparkline_json": json.dumps([x["amount"] for x in sales_series[-7:]]),
+        "ca_delta_pct": ca_delta_pct,
+        "activity_7d_delta_pct": activity_7d_delta_pct,
+    })
     return render(request, "gestion/dashboard.html", data)
 
 
@@ -411,11 +479,15 @@ def caisse_invoice_detail_view(request, pk):
             raise PermissionDenied("Consultation seule pour ce profil.")
         method = request.POST.get("method", "CASH")
         allow_credit = request.POST.get("allow_credit") == "on" or method == "CREDIT"
-        raw_amount = request.POST.get("amount_paid", "").strip()
+        def _clean_num(val):
+            return re.sub(r"[\s\u00a0\u202f]+", "", str(val or "")).replace(",", ".")
+
+        raw_amount = _clean_num(request.POST.get("amount_paid", ""))
         if method == "CREDIT" and not raw_amount:
             raw_amount = "0"
         elif not raw_amount:
             raw_amount = str(invoice.total_amount)
+        raw_tendered = _clean_num(request.POST.get("cash_tendered") or request.POST.get("cash_received") or "")
 
         try:
             inv, pay = pay_invoice(
@@ -423,7 +495,7 @@ def caisse_invoice_detail_view(request, pk):
                 method=method,
                 amount_paid=Decimal(raw_amount),
                 cashier=request.user,
-                cash_tendered=request.POST.get("cash_tendered") or None,
+                cash_tendered=raw_tendered or None,
                 operator_name=request.POST.get("operator_name", ""),
                 transaction_ref=request.POST.get("transaction_ref", ""),
                 allow_credit=allow_credit,
@@ -433,15 +505,27 @@ def caisse_invoice_detail_view(request, pk):
                 request,
                 f"Facture {inv.invoice_number} validée ({inv.display_status}). Stock décrémenté et reçu disponible.",
             )
-            return redirect("caisse_invoice_detail", pk=inv.id)
+            return redirect(f"{reverse('caisse_invoice_detail', kwargs={'pk': inv.id})}?just_paid=1")
         except (BusinessRuleError, InvalidOperation) as exc:
             error_banner = getattr(exc, "message", str(exc))
+
+    last_payment = invoice.payments.order_by("-paid_at").first()
+    just_paid = request.GET.get("just_paid") == "1" and invoice.status in (InvoiceStatus.PAID, InvoiceStatus.PARTIAL)
+    next_pending_invoice = (
+        Invoice.objects.filter(status=InvoiceStatus.PENDING)
+        .exclude(pk=invoice.pk)
+        .order_by("created_at")
+        .first()
+    )
 
     return render(request, "gestion/caisse_pay.html", {
         "invoice": invoice,
         "can_operate": can_operate,
         "open_session": open_session,
         "error_banner": error_banner,
+        "just_paid": just_paid,
+        "last_payment": last_payment,
+        "next_pending_invoice": next_pending_invoice,
     })
 
 
@@ -896,3 +980,185 @@ def transport_commissions_export_view(request, partner_id):
     resp = HttpResponse(data, content_type="application/pdf")
     resp["Content-Disposition"] = f'inline; filename="commissions-{partner.name[:15]}-{p_start}.pdf"'
     return resp
+
+
+# ---------------------------------------------------------------------------
+# RECHERCHE GLOBALE (PALETTE CTRL+K) — FILTRÉE PAR RBAC
+# ---------------------------------------------------------------------------
+@login_required
+def global_search_view(request):
+    from django.db.models import Q
+
+    q = (request.GET.get("q") or "").strip()
+    role = request.user.role_code
+
+    nav_defs = [
+        ("Tableau de bord", "Synthèse direction & KPI", reverse("dashboard"), {RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}),
+        ("Facturation", "Créer une facture client", reverse("facturation"), {RoleCode.FACTURIER, RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}),
+        ("Caisse & Clôtures", "Encaissements et sessions tiroir", reverse("caisse"), {RoleCode.CAISSIER, RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}),
+        ("Clients & Crédits", "Portefeuille, plafonds et relevés", reverse("clients"), {RoleCode.FACTURIER, RoleCode.CAISSIER, RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}),
+        ("Stocks & Dépôt", "Inventaire, entrées et seuils", reverse("stocks"), {RoleCode.FACTURIER, RoleCode.CAISSIER, RoleCode.GESTIONNAIRE_STOCK, RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}),
+        ("Livraisons & Transport", "Courses partenaires et marges", reverse("livraisons"), {RoleCode.FACTURIER, RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}),
+        ("Paramètres & Catalogue", "Société, articles et comptes", reverse("parametres"), {RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}),
+        ("Journal d'audit", "Traçabilité des opérations", reverse("audit_logs"), {RoleCode.CHEF_ENTREPRISE}),
+        ("Corrections direction", "Override et ajustements contrôlés", reverse("system_override"), {RoleCode.CHEF_ENTREPRISE}),
+    ]
+
+    ql = q.lower()
+    nav_results = [
+        {"title": t, "subtitle": sub, "url": u, "badge": "Navigation"}
+        for (t, sub, u, roles) in nav_defs
+        if role in roles and (not ql or ql in t.lower() or ql in sub.lower())
+    ][:6]
+
+    invoices_res = []
+    if role in {RoleCode.FACTURIER, RoleCode.CAISSIER, RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}:
+        inv_qs = Invoice.objects.select_related("customer").order_by("-created_at")
+        if q:
+            inv_qs = inv_qs.filter(Q(invoice_number__icontains=q) | Q(customer__full_name__icontains=q))
+        can_caisse = role in {RoleCode.CAISSIER, RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}
+        for inv in inv_qs[:5]:
+            url = reverse("caisse_invoice_detail", kwargs={"pk": inv.id}) if can_caisse else f"{reverse('facturation')}?q={inv.invoice_number}"
+            invoices_res.append({
+                "title": inv.invoice_number,
+                "subtitle": inv.customer.full_name,
+                "meta": f"{int(inv.total_amount):,} FCFA".replace(",", " "),
+                "badge": inv.display_status,
+                "url": url,
+            })
+
+    clients_res = []
+    if role in {RoleCode.FACTURIER, RoleCode.CAISSIER, RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE}:
+        c_qs = Customer.objects.order_by("full_name")
+        if q:
+            c_qs = c_qs.filter(Q(full_name__icontains=q) | Q(phone__icontains=q))
+        for c in c_qs[:5]:
+            clients_res.append({
+                "title": c.full_name,
+                "subtitle": c.get_type_display() + (f" · {c.phone}" if c.phone else ""),
+                "meta": f"Encours {int(c.current_balance):,} FCFA".replace(",", " ") if c.current_balance > 0 else "Solde net",
+                "url": f"{reverse('clients')}?q={c.full_name}",
+            })
+
+    products_res = []
+    p_qs = Product.objects.filter(is_active=True).order_by("name")
+    if q:
+        p_qs = p_qs.filter(Q(name__icontains=q) | Q(sku__icontains=q))
+    for p in p_qs[:5]:
+        products_res.append({
+            "title": p.name,
+            "subtitle": f"{p.sku} · {int(p.unit_price):,} FCFA / {p.unit}".replace(",", " "),
+            "meta": f"{float(p.stock_qty):g} {p.unit}",
+            "low": p.stock_qty <= p.alert_threshold,
+            "url": f"{reverse('stocks')}?q={p.sku}",
+        })
+
+    return JsonResponse({
+        "query": q,
+        "nav": nav_results,
+        "invoices": invoices_res,
+        "clients": clients_res,
+        "products": products_res,
+    })
+
+
+# ---------------------------------------------------------------------------
+# PWA : MANIFEST, SERVICE WORKER ET PAGE HORS LIGNE
+# ---------------------------------------------------------------------------
+def pwa_manifest_view(request):
+    from django.templatetags.static import static
+
+    manifest = {
+        "name": "BâtiPro Négoce — Gestion de dépôt",
+        "short_name": "BâtiPro",
+        "description": "Gestion de dépôt, facturation, caisse, stocks et crédits chantier pour BâtiPro Négoce.",
+        "lang": "fr",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "orientation": "any",
+        "background_color": "#F3ECE1",
+        "theme_color": "#16233E",
+        "icons": [
+            {"src": static("img/icons/icon-192.png"), "sizes": "192x192", "type": "image/png", "purpose": "any"},
+            {"src": static("img/icons/icon-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": static("img/icons/icon-maskable-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+        ],
+    }
+    resp = HttpResponse(json.dumps(manifest, ensure_ascii=False), content_type="application/manifest+json; charset=utf-8")
+    resp["Cache-Control"] = "public, max-age=3600"
+    return resp
+
+
+def pwa_sw_view(request):
+    from django.templatetags.static import static
+
+    precache = [
+        static("css/app.css"),
+        static("js/htmx.min.js"),
+        static("js/laterite-ui.js"),
+        static("js/laterite-charts.js"),
+        static("img/logo-batipro.svg"),
+        static("img/favicon.svg"),
+        "/offline/",
+    ]
+    sw_js = f"""const CACHE_NAME = 'batipro-laterite-v2';
+const PRECACHE_URLS = {json.dumps(precache)};
+
+self.addEventListener('install', (event) => {{
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
+  );
+}});
+
+self.addEventListener('activate', (event) => {{
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+}});
+
+self.addEventListener('fetch', (event) => {{
+  const req = event.request;
+  // Ne jamais intercepter ni mettre en file les POST/PUT/DELETE (intégrité financière)
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Ressources statiques : cache-first avec rafraîchissement en arrière-plan
+  if (url.pathname.startsWith('/static/')) {{
+    event.respondWith(
+      caches.match(req).then((cached) => {{
+        const net = fetch(req).then((res) => {{
+          if (res && res.ok) {{
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, clone));
+          }}
+          return res;
+        }}).catch(() => cached);
+        return cached || net;
+      }})
+    );
+    return;
+  }}
+
+  // Navigations HTML : réseau d'abord, repli sur /offline/ si réseau coupé
+  if (req.mode === 'navigate') {{
+    event.respondWith(
+      fetch(req).catch(() => caches.match('/offline/'))
+    );
+  }}
+}});
+"""
+    resp = HttpResponse(sw_js, content_type="application/javascript; charset=utf-8")
+    resp["Cache-Control"] = "no-cache"
+    resp["Service-Worker-Allowed"] = "/"
+    return resp
+
+
+def offline_view(request):
+    return render(request, "gestion/offline.html", status=200)

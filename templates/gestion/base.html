@@ -5,9 +5,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}BâtiPro{% endblock %} — {{ company.company_name|default:"BâtiPro Négoce" }}</title>
+  <meta name="description" content="Gestion de dépôt de matériaux de construction : facturation, caisse, stocks et crédits chantier.">
+  <meta name="theme-color" content="#16233E">
+  <link rel="manifest" href="{% url 'pwa_manifest' %}">
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/icons/apple-touch-icon.png' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
-  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+  <script src="{% static 'js/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/laterite-ui.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="min-h-screen bg-canvas text-ink" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
@@ -175,10 +180,18 @@
             <span class="hidden xl:inline text-xs text-ink-muted whitespace-nowrap">Lomé, Togo · {% date_entete_fr %}</span>
           </div>
         </div>
-        <div class="flex items-center gap-2.5 shrink-0">
+        <div class="flex items-center gap-2 shrink-0">
           {% block header_actions %}{% endblock %}
+          <button type="button" data-cmdk-open class="hidden sm:inline-flex items-center gap-2 rounded-lg border border-line bg-surface-subtle px-2.5 py-1.5 text-xs text-ink-secondary hover:bg-surface-muted hover:text-indigo transition-colors" aria-label="Recherche rapide (Ctrl+K)" title="Recherche rapide (Ctrl+K)">
+            <svg class="h-3.5 w-3.5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span class="hidden md:inline">Rechercher</span>
+            <kbd class="hidden lg:inline-flex items-center rounded border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted">Ctrl K</kbd>
+          </button>
+          <span id="net-status-pill" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-ink-secondary" role="status" aria-live="polite">
+            <span id="net-status-dot" class="h-1.5 w-1.5 rounded-full bg-savannah"></span>
+            <span id="net-status-label">En ligne</span>
+          </span>
           <span class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-line bg-sand-tint px-3 py-1 text-xs font-medium text-indigo">
-            <span class="h-1.5 w-1.5 rounded-full bg-savannah"></span>
             {{ request.user.full_name|clean_name }} · {{ request.user.role_code|role_label }}
           </span>
         </div>
@@ -242,6 +255,26 @@
           </a>
         </div>
       </nav>{% endblock %}
+    </div>
+  </div>
+
+
+  <!-- Palette de commande globale (Ctrl+K / ⌘K) -->
+  <div id="cmdk-modal" class="hidden fixed inset-0 z-50 bg-indigo-dark/55 backdrop-blur-[2px] flex items-start justify-center pt-[10vh] px-4" role="dialog" aria-modal="true" aria-label="Recherche rapide" aria-hidden="true">
+    <div class="w-full max-w-xl rounded-2xl bg-surface border border-line-strong shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-line bg-sand-tint">
+        <svg class="h-4 w-4 text-indigo shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="cmdk-input" type="search" autocomplete="off" spellcheck="false" placeholder="Rechercher un article, un client, une facture (FAC-…) ou une page…" class="w-full bg-transparent text-sm text-indigo placeholder:text-ink-muted focus:outline-none">
+        <button type="button" data-cmdk-close class="rounded border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted hover:text-indigo">Échap</button>
+      </div>
+      <div id="cmdk-results" class="max-h-[60vh] overflow-y-auto py-2"></div>
+      <div class="px-4 py-2 border-t border-line bg-sand-tint flex items-center justify-between text-[11px] text-ink-muted">
+        <span class="flex items-center gap-3">
+          <span><kbd class="font-mono font-semibold text-indigo">↑↓</kbd> naviguer</span>
+          <span><kbd class="font-mono font-semibold text-indigo">Entrée</kbd> ouvrir</span>
+        </span>
+        <span>Filtré selon votre profil ({{ request.user.role_code|role_label }})</span>
+      </div>
     </div>
   </div>
 

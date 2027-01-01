@@ -1,18 +1,19 @@
-# Crédits photographiques et typographiques — BâtiPro Gestion
+# Crédits visuels et typographiques — BâtiPro Gestion
 
-## Photographies de matériaux (Direction Latérite)
-Toutes les photographies sont utilisées sous licence gratuite Pexels (usage commercial autorisé, sans attribution obligatoire, créditées ici par transparence) et optimisées localement en WebP dans `static/img/materials/` :
+## Photographies de marque (Direction Latérite)
+Les 5 photographies de marque sont générées sur mesure pour **BâtiPro Négoce** dans la palette Latérite (terre rouge, indigo crépusculaire, ocre et matériaux de construction ouest-africains) et optimisées localement en WebP multi-tailles (`srcset`) dans `static/img/materials/` :
 
-1. **Ciment en sacs (`ciment.webp`)** — Pexels Photo #32463835  
-   Source : https://www.pexels.com/photo/32463835/
-2. **Fer à béton HA (`fer-beton.webp`)** — *Close-Up of Stacked Steel Rebars in Sunlight*, Pexels Photo #35598610  
-   Source : https://www.pexels.com/photo/close-up-of-stacked-steel-rebars-in-sunlight-35598610/
-3. **Tôle ondulée / Bac Alu (`tole-alu.webp`)** — *Corrugated Metal Sheet*, Pexels Photo #3312575  
-   Source : https://www.pexels.com/photo/corrugated-metal-sheet-3312575/
-4. **Gravier et sable (`sable-gravier.webp`)** — *Close-up of Pebbles and Sand*, Pexels Photo #18658499  
-   Source : https://www.pexels.com/photo/close-up-of-pebbles-and-sand-18658499/
+1. **Dépôt au crépuscule (`depot.webp`, `depot-800.webp`)** — Photographie générée sur mesure pour BâtiPro (visuel principal de l'écran de connexion).
+2. **Sacs de ciment empilés (`ciment.webp`, `ciment-800.webp`, `ciment-400.webp`)** — Photographie générée sur mesure pour BâtiPro.
+3. **Fers à béton HA en bottes (`fer-beton.webp`, `fer-beton-800.webp`, `fer-beton-400.webp`)** — Photographie générée sur mesure pour BâtiPro.
+4. **Tôles ondulées / Bac Alu (`tole-alu.webp`, `tole-alu-800.webp`, `tole-alu-400.webp`)** — Photographie générée sur mesure pour BâtiPro.
+5. **Gravier concassé et sable (`sable-gravier.webp`, `sable-gravier-800.webp`, `sable-gravier-400.webp`)** — Photographie générée sur mesure pour BâtiPro.
 
 ## Typographies (auto-hébergées en WOFF2 dans `static/fonts/`)
 - **Bricolage Grotesque** (SIL Open Font License 1.1) — Mathieu Triay / Google Fonts
 - **Plus Jakarta Sans** (SIL Open Font License 1.1) — Tokotype / Google Fonts
 - **JetBrains Mono** (SIL Open Font License 1.1) — JetBrains / Google Fonts
+
+## Bibliothèques front-end (100 % auto-hébergées, aucun CDN externe)
+- **HTMX 2.0.4** (BSD-2-Clause) — auto-hébergé dans `static/js/htmx.min.js`
+- **Graphiques SVG Latérite** — module maison sans dépendance dans `static/js/laterite-charts.js`

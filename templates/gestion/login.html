@@ -1,57 +1,70 @@
-{% load static %}
+{% load static batipro_tags %}
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Connexion à l'espace de gestion BâtiPro Négoce : caisse, stocks, facturation et crédits chantier.">
+  <meta name="theme-color" content="#16233E">
   <title>Connexion — {{ company.company_name|default:"BâtiPro Négoce" }}</title>
+  <link rel="manifest" href="{% url 'pwa_manifest' %}">
   <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/icons/apple-touch-icon.png' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body class="min-h-screen bg-canvas text-ink flex flex-col">
   <div class="weave-band shrink-0"></div>
 
   <div class="flex-1 grid lg:grid-cols-12 min-h-[calc(100vh-6px)]">
-    <!-- Left Architectural Brand & Material Showcase -->
+    <!-- Left Architectural Brand & Twilight Depot Showcase -->
     <section class="hidden lg:flex lg:col-span-6 xl:col-span-7 relative bg-indigo text-[#FAF6EF] overflow-hidden flex-col justify-between p-10 xl:p-14">
-      <img src="{% static 'img/materials/ciment.webp' %}" alt="Dépôt de matériaux BâtiPro" class="absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity">
-      <div class="absolute inset-0 bg-gradient-to-br from-indigo-dark/95 via-indigo/85 to-indigo-dark/90"></div>
+      <img
+        src="{% static 'img/materials/depot.webp' %}"
+        srcset="{% static 'img/materials/depot-800.webp' %} 800w, {% static 'img/materials/depot.webp' %} 1280w"
+        sizes="(min-width: 1024px) 58vw, 100vw"
+        width="1280"
+        height="720"
+        fetchpriority="high"
+        decoding="async"
+        alt="Dépôt de matériaux BâtiPro Négoce au crépuscule"
+        class="absolute inset-0 h-full w-full object-cover object-center opacity-70">
+      <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-indigo/55 to-indigo-dark/70"></div>
 
       <div class="relative z-10 flex items-center gap-3.5">
-        <img src="{% static 'img/logo-batipro.svg' %}" alt="BâtiPro" class="h-12 w-12 rounded-xl ring-1 ring-white/20">
+        <img src="{% static 'img/logo-batipro.svg' %}" alt="BâtiPro" width="48" height="48" class="h-12 w-12 rounded-xl ring-1 ring-white/20">
         <div>
           <div class="font-display text-xl font-bold tracking-tight text-[#FAF6EF]">BâtiPro Négoce</div>
-          <div class="text-xs text-[#C1CDE0]">{{ company.address|default:"Lomé, Togo" }}</div>
+          <div class="text-xs text-[#D5DFEE]">{{ company.address|default:"Lomé, Togo" }}</div>
         </div>
       </div>
 
       <div class="relative z-10 max-w-xl space-y-6">
-        <div class="inline-flex items-center gap-2 rounded-full border border-ochre/40 bg-indigo-dark/70 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-[#E8C07A]">
+        <div class="inline-flex items-center gap-2 rounded-full border border-ochre/45 bg-indigo-dark/80 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-[#F0CC8A]">
           Négoce de matériaux de construction · Lomé
         </div>
         <h1 class="font-display text-4xl xl:text-[46px] font-extrabold leading-[1.06] tracking-tight text-[#FAF6EF]">
           Caisse, stocks et crédits chantier réunis dans un même outil.
         </h1>
-        <p class="text-sm xl:text-[15px] leading-relaxed text-[#CFD9E8]">
+        <p class="text-sm xl:text-[15px] leading-relaxed text-[#E3EAF4]">
           Suivez chaque sortie de ciment, de fer à béton et d'agrégats, encaissez au guichet sans erreur de monnaie et maîtrisez les plafonds de vos entreprises clientes.
         </p>
 
-        <!-- Controlled material texture trio -->
+        <!-- Custom Brand Material Trio -->
         <div class="grid grid-cols-3 gap-3 pt-2">
-          <div class="relative h-24 rounded-lg overflow-hidden border border-white/15">
-            <img src="{% static 'img/materials/fer-beton.webp' %}" alt="Fer à béton" class="h-full w-full object-cover">
+          <div class="relative h-24 rounded-lg overflow-hidden border border-white/20 shadow-card">
+            <img src="{% static 'img/materials/fer-beton.webp' %}" srcset="{% static 'img/materials/fer-beton-400.webp' %} 400w, {% static 'img/materials/fer-beton-800.webp' %} 800w" sizes="180px" width="400" height="300" loading="lazy" decoding="async" alt="Fer à béton HA" class="h-full w-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-transparent to-transparent flex items-end p-2.5">
               <span class="text-[11px] font-semibold text-[#FAF6EF]">Fer à béton HA</span>
             </div>
           </div>
-          <div class="relative h-24 rounded-lg overflow-hidden border border-white/15">
-            <img src="{% static 'img/materials/tole-alu.webp' %}" alt="Tôle Bac Alu" class="h-full w-full object-cover">
+          <div class="relative h-24 rounded-lg overflow-hidden border border-white/20 shadow-card">
+            <img src="{% static 'img/materials/tole-alu.webp' %}" srcset="{% static 'img/materials/tole-alu-400.webp' %} 400w, {% static 'img/materials/tole-alu-800.webp' %} 800w" sizes="180px" width="400" height="300" loading="lazy" decoding="async" alt="Tôle Bac Alu" class="h-full w-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-transparent to-transparent flex items-end p-2.5">
               <span class="text-[11px] font-semibold text-[#FAF6EF]">Tôle Bac Alu</span>
             </div>
           </div>
-          <div class="relative h-24 rounded-lg overflow-hidden border border-white/15">
-            <img src="{% static 'img/materials/sable-gravier.webp' %}" alt="Gravier et sable" class="h-full w-full object-cover">
+          <div class="relative h-24 rounded-lg overflow-hidden border border-white/20 shadow-card">
+            <img src="{% static 'img/materials/sable-gravier.webp' %}" srcset="{% static 'img/materials/sable-gravier-400.webp' %} 400w, {% static 'img/materials/sable-gravier-800.webp' %} 800w" sizes="180px" width="400" height="300" loading="lazy" decoding="async" alt="Sable et gravier" class="h-full w-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-transparent to-transparent flex items-end p-2.5">
               <span class="text-[11px] font-semibold text-[#FAF6EF]">Sable &amp; Gravier</span>
             </div>
@@ -59,17 +72,17 @@
         </div>
       </div>
 
-      <div class="relative z-10 flex items-center justify-between text-xs text-[#99A8C2] border-t border-white/10 pt-5">
+      <div class="relative z-10 flex items-center justify-between text-xs text-[#C8D4E6] border-t border-white/15 pt-4">
         <span>{{ company.company_name|default:"BâtiPro Négoce SARL" }}</span>
-        <span class="font-mono">Accès par profil métier</span>
+        <span class="font-mono text-[11px]">Accès par profil métier</span>
       </div>
     </section>
 
-    <!-- Right Sign-In Column -->
+    <!-- Right Warm-Sand Login Panel -->
     <main class="lg:col-span-6 xl:col-span-5 flex items-center justify-center p-6 sm:p-10">
       <div class="w-full max-w-md space-y-6">
-        <div class="flex items-center gap-3 lg:hidden">
-          <img src="{% static 'img/logo-batipro.svg' %}" alt="BâtiPro" class="h-11 w-11 rounded-xl">
+        <div class="lg:hidden flex items-center gap-3">
+          <img src="{% static 'img/logo-batipro.svg' %}" alt="BâtiPro" width="44" height="44" class="h-11 w-11 rounded-xl">
           <div>
             <div class="font-display text-lg font-bold text-indigo">BâtiPro Négoce</div>
             <div class="text-xs text-ink-muted">Gestion de dépôt · Lomé, Togo</div>
@@ -113,5 +126,12 @@
       </div>
     </main>
   </div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

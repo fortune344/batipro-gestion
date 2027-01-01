@@ -235,6 +235,19 @@ def role_label(code):
 
 
 @register.filter
+def material_srcset(photo_path):
+    """Retourne un srcset WebP multi-tailles (400w, 800w, 1024w) pour une photo de matériau."""
+    from django.templatetags.static import static
+    p = str(photo_path or "")
+    if not p.endswith(".webp"):
+        return ""
+    base = p[:-5]
+    if base.endswith("depot"):
+        return f"{static(base + '-800.webp')} 800w, {static(p)} 1280w"
+    return f"{static(base + '-400.webp')} 400w, {static(base + '-800.webp')} 800w, {static(p)} 1024w"
+
+
+@register.filter
 def material_photo(name_or_sku):
     """Mappe un matériau ou SKU vers sa photo WebP locale (Direction Latérite)."""
     s = str(name_or_sku or "").lower()

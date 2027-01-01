@@ -14,37 +14,56 @@
 {% endblock %}
 
 {% block extra_head %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{% static 'js/laterite-charts.js' %}" defer></script>
 {% endblock %}
 
 {% block content %}
 <!-- HERO EDITORIAL BAND (Indigo + Warm Sand, breaks generic KPI card grid) -->
-<section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch" aria-label="Synthèse du jour">
+<section class="reveal-section grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch" style="--reveal-delay: 0ms" aria-label="Synthèse du jour">
   <div class="lg:col-span-7 rounded-xl bg-indigo text-[#FAF6EF] overflow-hidden flex flex-col justify-between shadow-card">
     <div class="p-6 sm:p-7 space-y-3.5">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D7B075]">Synthèse · {{ period_label }}</span>
-        <span class="font-mono text-[11px] text-[#99A8C2]">{{ active_paid }} payée{{ active_paid|pluralize }} / {{ active_emitted }} émise{{ active_emitted|pluralize }}</span>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E8C07A]">Synthèse · {{ period_label }}</span>
+        <span class="font-mono text-[11px] text-[#C1CDE0]">{{ active_paid }} payée{{ active_paid|pluralize }} / {{ active_emitted }} émise{{ active_emitted|pluralize }}</span>
       </div>
-      <div class="font-display text-4xl sm:text-5xl xl:text-[62px] font-extrabold leading-[0.95] tracking-tight tabular-nums text-[#FAF6EF]">
-        {{ active_ca|fcfa }}
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="font-display text-4xl sm:text-5xl xl:text-[60px] font-extrabold leading-[0.95] tracking-tight tabular-nums text-[#FAF6EF]" data-count-up="{{ active_ca|floatformat:0 }}">
+            {{ active_ca|fcfa }}
+          </div>
+          {% if ca_delta_pct is not None %}
+          <div class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums {% if ca_delta_pct >= 0 %}bg-[#1F6E4A]/35 text-[#8BE8B9] border border-[#6CE0A9]/30{% else %}bg-[#A63E20]/40 text-[#FFD0C2] border border-[#F09A82]/30{% endif %}">
+            <span>{% if ca_delta_pct >= 0 %}+{% endif %}{{ ca_delta_pct }} %</span>
+            <span class="font-normal opacity-85">vs période préc.</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="w-36 h-10 shrink-0" data-sparkline='{{ ca_sparkline_json|safe }}' data-spark-color="#E8C07A" data-spark-fill="rgba(232,192,122,0.18)" title="Tendance des 14 derniers jours"></div>
       </div>
-      <p class="text-sm sm:text-[15px] leading-relaxed text-[#D6DFEC] max-w-xl">
+      <p class="text-sm sm:text-[15px] leading-relaxed text-[#DCE4F0] max-w-xl">
         <strong class="text-white">{{ active_paid }} facture{{ active_paid|pluralize }} réglée{{ active_paid|pluralize }}</strong> sur la période{% if active_partial > 0 %} et <strong class="text-white">{{ active_partial }} à crédit partiel</strong>{% endif %}.
         {% if invoices_pending_now > 0 %}<strong class="text-[#F5C585]">{{ invoices_pending_now }} facture{{ invoices_pending_now|pluralize }}</strong> attend{{ invoices_pending_now|pluralize:",ent" }} au guichet{% else %}Aucune facture en attente en caisse{% endif %}{% if low_stock_products|length > 0 %}, et <strong class="text-[#F5C585]">{{ low_stock_products|length }} article{{ low_stock_products|pluralize }}</strong> passe{{ low_stock_products|pluralize:",nt" }} sous seuil{% endif %}.
       </p>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-3 bg-indigo-dark border-t border-white/10 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
       <div class="px-5 py-3.5">
-        <div class="text-[10.5px] uppercase tracking-wider text-[#8FA0BE]">Activité 7 jours</div>
-        <div class="font-display text-lg font-bold text-[#FAF6EF] tabular-nums mt-0.5">{{ ca_week|fcfa }}</div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-[10.5px] uppercase tracking-wider text-[#B4C3DC]">Activité 7 jours</div>
+          {% if activity_7d_delta_pct is not None %}
+          <span class="font-mono text-[10.5px] font-semibold {% if activity_7d_delta_pct >= 0 %}text-[#8BE8B9]{% else %}text-[#FFB9A5]{% endif %}">{% if activity_7d_delta_pct >= 0 %}+{% endif %}{{ activity_7d_delta_pct }} %</span>
+          {% endif %}
+        </div>
+        <div class="flex items-end justify-between gap-2 mt-0.5">
+          <div class="font-display text-lg font-bold text-[#FAF6EF] tabular-nums">{{ ca_week|fcfa }}</div>
+          <div class="w-16 h-5 shrink-0" data-sparkline='{{ activity_7d_sparkline_json|safe }}' data-spark-w="64" data-spark-h="20" data-spark-color="#6CE0A9" data-spark-fill="rgba(108,224,169,0.16)"></div>
+        </div>
       </div>
       <div class="px-5 py-3.5">
-        <div class="text-[10.5px] uppercase tracking-wider text-[#8FA0BE]">Valeur du stock</div>
+        <div class="text-[10.5px] uppercase tracking-wider text-[#B4C3DC]">Valeur du stock</div>
         <div class="font-display text-lg font-bold text-[#FAF6EF] tabular-nums mt-0.5">{{ stock_total_value|fcfa }}</div>
       </div>
       <div class="px-5 py-3.5">
-        <div class="text-[10.5px] uppercase tracking-wider text-[#8FA0BE]">Marge transport</div>
+        <div class="text-[10.5px] uppercase tracking-wider text-[#B4C3DC]">Marge transport</div>
         <div class="font-display text-lg font-bold text-[#6CE0A9] tabular-nums mt-0.5">{{ transport_company_net|fcfa }}</div>
       </div>
     </div>
@@ -76,7 +95,7 @@
 
 <!-- MATIÈRES PHARES AU DÉPÔT (Real WebP photos wired to live top sales & low stock) -->
 {% if top_products or low_stock_products %}
-<section aria-label="Matières phares au dépôt" class="space-y-3">
+<section aria-label="Matières phares au dépôt" class="reveal-section space-y-3" style="--reveal-delay: 55ms">
   <div class="flex flex-wrap items-baseline justify-between gap-2">
     <h2 class="font-display text-lg font-bold text-indigo tracking-tight">Matières phares au dépôt</h2>
     <span class="text-xs text-ink-muted">Sorties sur 30 jours et vigilance stock</span>
@@ -84,7 +103,7 @@
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
     {% for item in top_products|featured_families %}
     <a href="{% url 'stocks' %}" class="group relative h-36 sm:h-40 rounded-xl overflow-hidden border border-line bg-indigo block">
-      <img src="{% static item.photo %}" alt="{{ item.family }} — {{ item.name }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
+      <img src="{% static item.photo %}" srcset="{{ item.photo|material_srcset }}" sizes="(min-width: 1024px) 22vw, 48vw" width="400" height="300" alt="{{ item.family }} — {{ item.name }}" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
       <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-indigo-dark/35 to-indigo-dark/15 p-3.5 flex flex-col justify-between">
         <span class="self-start rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider {% if forloop.first %}bg-[#FAF6EF]/95 text-indigo{% else %}bg-indigo-dark/75 text-[#E8C07A] border border-white/15{% endif %}">
           {% if forloop.first %}N° 1 des ventes{% else %}{{ item.family }}{% endif %}
@@ -102,20 +121,22 @@
 
 <div class="weave-thin rounded-full overflow-hidden"></div>
 
-<!-- Charts Row -->
-<section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+<!-- Charts Row (SVG Latérite sur mesure, sans Chart.js) -->
+<section class="reveal-section grid grid-cols-1 lg:grid-cols-12 gap-5" style="--reveal-delay: 110ms">
   <div class="lg:col-span-8 panel flex flex-col">
     <div class="panel-header">
       <div>
         <h2 class="panel-title">Évolution des ventes</h2>
-        <p class="panel-subtitle">Marchandises validées en caisse sur les 14 derniers jours</p>
+        <p class="panel-subtitle">Marchandises validées en caisse sur 14 jours · survoler ou toucher un jour pour le détail</p>
       </div>
-      <span class="text-xs text-ink-muted tabular-nums">FCFA</span>
+      <div class="flex flex-wrap items-center gap-3 text-[11px] text-ink-muted">
+        <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-accent"></span>14 j</span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-indigo/20"></span>J-14</span>
+        <span class="inline-flex items-center gap-1.5"><span class="h-0.5 w-3.5 border-t-2 border-dashed border-ochre"></span>Moyenne</span>
+      </div>
     </div>
-    <div class="p-5 flex-1">
-      <div class="h-60 relative">
-        <canvas id="salesChart"></canvas>
-      </div>
+    <div class="p-4 sm:p-5 flex-1">
+      <div id="salesChartHost" class="relative h-[264px] w-full"></div>
     </div>
   </div>
 
@@ -128,17 +149,17 @@
     </div>
 
     {% if treasury_has_data %}
-    <div class="p-5 flex-1 flex flex-col justify-between gap-5">
-      <div class="h-44 relative flex items-center justify-center">
-        <canvas id="treasuryChart"></canvas>
-        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
-          <span class="text-[11px] text-ink-muted">Total encaissé</span>
-          <span class="font-display text-sm font-bold text-indigo tabular-nums mt-0.5">{{ active_treasury_total|fcfa }}</span>
+    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+      <div class="h-48 relative flex items-center justify-center">
+        <div id="treasuryChartHost" class="w-48 h-48"></div>
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-8">
+          <span id="treasury-center-label" class="text-[11px] text-ink-muted">Total encaissé</span>
+          <span id="treasury-center-value" class="font-display text-sm font-bold text-indigo tabular-nums mt-0.5">{{ active_treasury_total|fcfa }}</span>
         </div>
       </div>
 
-      <div class="space-y-2.5 pt-3 border-t border-line text-[13px]">
-        <div class="flex items-center justify-between gap-2">
+      <div class="space-y-1.5 pt-3 border-t border-line text-[13px]">
+        <div data-treasury-legend="cash" class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg transition-colors cursor-default">
           <span class="flex items-center gap-2 text-ink-secondary">
             <span class="h-2.5 w-2.5 rounded-sm bg-indigo"></span>
             Espèces
@@ -148,7 +169,7 @@
             <span class="text-xs font-normal text-ink-muted ml-1">({{ treasury_shares.CASH }} %)</span>
           </span>
         </div>
-        <div class="flex items-center justify-between gap-2">
+        <div data-treasury-legend="momo" class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg transition-colors cursor-default">
           <span class="flex items-center gap-2 text-ink-secondary">
             <span class="h-2.5 w-2.5 rounded-sm bg-accent"></span>
             Mobile Money
@@ -158,7 +179,7 @@
             <span class="text-xs font-normal text-ink-muted ml-1">({{ treasury_shares.MOBILE_MONEY }} %)</span>
           </span>
         </div>
-        <div class="flex items-center justify-between gap-2">
+        <div data-treasury-legend="bank" class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg transition-colors cursor-default">
           <span class="flex items-center gap-2 text-ink-secondary">
             <span class="h-2.5 w-2.5 rounded-sm bg-ochre"></span>
             Virements confirmés
@@ -178,8 +199,7 @@
     </div>
     {% else %}
     <div class="empty-state flex-1">
-      <div class="text-sm font-semibold text-indigo">Aucun encaissement sur la période</div>
-      <p class="text-xs text-ink-muted mt-1 max-w-[220px]">Les règlements validés en caisse apparaîtront ici par mode de paiement.</p>
+      <div class="text-xs text-ink-muted">Aucun encaissement enregistré sur cette période.</div>
     </div>
     {% endif %}
   </div>
@@ -372,97 +392,6 @@
 {% endblock %}
 
 {% block extra_scripts %}
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-  const days = {{ chart_days_json|safe }};
-  const tres = {{ treasury_json|safe }};
-
-  function fmtFcfa(n) {
-    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0FCFA';
-  }
-  function fmtCompact(v) {
-    if (v >= 1000000) return (v / 1000000).toFixed(1).replace('.', ',') + ' M';
-    if (v >= 1000) return Math.round(v / 1000) + ' k';
-    return String(v);
-  }
-
-  const sCtx = document.getElementById('salesChart');
-  if (sCtx && window.Chart) {
-    new Chart(sCtx, {
-      type: 'bar',
-      data: {
-        labels: days.map(d => d.label),
-        datasets: [{
-          label: 'Ventes',
-          data: days.map(d => Number(d.value)),
-          backgroundColor: '#A63E20',
-          hoverBackgroundColor: '#16233E',
-          borderRadius: { topLeft: 4, topRight: 4 },
-          maxBarThickness: 24,
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#16233E',
-            titleColor: '#E8C07A',
-            bodyColor: '#FAF6EF',
-            padding: 10,
-            cornerRadius: 8,
-            displayColors: false,
-            callbacks: { label: (ctx) => fmtFcfa(ctx.parsed.y) }
-          }
-        },
-        scales: {
-          y: {
-            beginAtZero: true,
-            grid: { color: '#EBE2D4' },
-            border: { display: false },
-            ticks: { color: '#6B6258', font: { size: 11 }, callback: fmtCompact }
-          },
-          x: {
-            grid: { display: false },
-            border: { display: false },
-            ticks: { color: '#6B6258', font: { size: 11 } }
-          }
-        }
-      }
-    });
-  }
-
-  const tCtx = document.getElementById('treasuryChart');
-  if (tCtx && window.Chart) {
-    new Chart(tCtx, {
-      type: 'doughnut',
-      data: {
-        labels: ['Espèces', 'Mobile Money', 'Virements confirmés'],
-        datasets: [{
-          data: [Number(tres.cash || 0), Number(tres.momo || 0), Number(tres.bank || 0)],
-          backgroundColor: ['#16233E', '#A63E20', '#C88A2E'],
-          borderWidth: 0,
-          hoverOffset: 4,
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '72%',
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#16233E',
-            bodyColor: '#FAF6EF',
-            padding: 10,
-            cornerRadius: 8,
-            callbacks: { label: (ctx) => ctx.label + ' : ' + fmtFcfa(ctx.parsed) }
-          }
-        }
-      }
-    });
-  }
-});
-</script>
+<script id="sales-series-data" type="application/json">{{ sales_series_json|safe }}</script>
+<script id="treasury-data" type="application/json">{{ treasury_json|safe }}</script>
 {% endblock %}

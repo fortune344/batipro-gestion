@@ -23,4 +23,9 @@ urlpatterns = [
     path("pdf/releve/<uuid:pk>/", views.pdf_customer_statement_view, name="pdf_customer_statement"),
     path("pdf/cloture/<uuid:pk>/", views.pdf_cash_closing_view, name="pdf_cash_closing"),
     path("export/commissions/<uuid:partner_id>/", views.transport_commissions_export_view, name="export_commissions"),
+    # Recherche globale (Ctrl+K) & PWA
+    path("api/search/", views.global_search_view, name="global_search"),
+    path("manifest.webmanifest", views.pwa_manifest_view, name="pwa_manifest"),
+    path("sw.js", views.pwa_sw_view, name="pwa_sw"),
+    path("offline/", views.offline_view, name="offline"),
 ]
