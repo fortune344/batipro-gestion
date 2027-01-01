@@ -35,7 +35,7 @@ def fcfa(value):
     try:
         val = Decimal(str(value or "0"))
         rounded = int(val.quantize(Decimal("1")))
-        return f"{rounded:,} FCFA".replace(",", " ")
+        return f"{rounded:,} FCFA".replace(",", " ")
     except Exception:
         return "0 FCFA"
 
@@ -227,3 +227,21 @@ def audit_details(values):
     if isinstance(values, dict):
         return " · ".join(f"{AUDIT_KEY_LABELS.get(k, str(k).replace('_', ' ').capitalize())} : {_fmt_detail_value(v)}" for k, v in values.items()) or "—"
     return _fmt_detail_value(values)
+
+
+@register.filter
+def role_label(code):
+    return audit_role(code)
+
+
+@register.filter
+def material_photo(name_or_sku):
+    """Mappe un matériau ou SKU vers sa photo WebP locale (Direction Latérite)."""
+    s = str(name_or_sku or "").lower()
+    if any(k in s for k in ("fer", "acier", "ha ", "ha-", "fer-")):
+        return "img/materials/fer-beton.webp"
+    if any(k in s for k in ("tôle", "tole", "alu", "bac ", "tol-")):
+        return "img/materials/tole-alu.webp"
+    if any(k in s for k in ("sable", "gravier", "agr-", "granulat", "parpaing", "par-")):
+        return "img/materials/sable-gravier.webp"
+    return "img/materials/ciment.webp"

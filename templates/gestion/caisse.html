@@ -12,7 +12,7 @@
     <div class="space-y-1">
       <div class="flex items-center gap-2">
         <span class="badge badge-success">
-          <span class="badge-dot bg-[#157347]"></span>
+          <span class="badge-dot bg-[#1B6B49]"></span>
           Session ouverte
         </span>
         <span class="text-xs text-ink-muted tabular-nums">Depuis le {{ open_session.opened_at|date_lome:"short" }}</span>
@@ -42,7 +42,7 @@
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
       <span class="badge badge-warning">
-        <span class="badge-dot bg-[#A15C07]"></span>
+        <span class="badge-dot bg-[#9A6512]"></span>
         Caisse fermée
       </span>
       <p class="text-xs text-ink-muted mt-1.5">Ouvrez votre tiroir-caisse en début de journée pour suivre les espèces et éditer la clôture.</p>
@@ -229,11 +229,11 @@
             </td>
             <td class="text-right tabular-nums font-medium whitespace-nowrap">
               <div>{{ inv.total_amount|fcfa }}</div>
-              <div class="sm:hidden mt-0.5 text-[11px] font-normal {% if inv.status == 'PAID' %}text-[#157347]{% else %}text-[#A15C07]{% endif %}">{{ inv.status|short_status }}</div>
+              <div class="sm:hidden mt-0.5 text-[11px] font-normal {% if inv.status == 'PAID' %}text-[#1B6B49]{% else %}text-[#9A6512]{% endif %}">{{ inv.status|short_status }}</div>
             </td>
             <td class="hidden sm:table-cell whitespace-nowrap">
               <span class="badge {% if inv.status == 'PAID' %}badge-success{% else %}badge-warning{% endif %}">
-                <span class="badge-dot {% if inv.status == 'PAID' %}bg-[#157347]{% else %}bg-[#A15C07]{% endif %}"></span>
+                <span class="badge-dot {% if inv.status == 'PAID' %}bg-[#1B6B49]{% else %}bg-[#9A6512]{% endif %}"></span>
                 {{ inv.status|short_status }}
               </span>
             </td>
@@ -278,7 +278,7 @@
             <td class="text-right tabular-nums font-medium whitespace-nowrap">{{ s.expected_cash|fcfa }}</td>
             <td class="text-right tabular-nums whitespace-nowrap">
               {% if s.variance is not None %}
-              <span class="{% if s.variance == 0 %}text-[#157347]{% else %}text-[#B42318] font-semibold{% endif %}">{{ s.variance|fcfa }}</span>
+              <span class="{% if s.variance == 0 %}text-[#1B6B49]{% else %}text-[#9F2519] font-semibold{% endif %}">{{ s.variance|fcfa }}</span>
               {% else %}
               <span class="badge badge-success">Ouverte</span>
               {% endif %}

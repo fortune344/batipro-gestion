@@ -1,84 +1,109 @@
 {% extends "gestion/base.html" %}
-{% load batipro_tags %}
+{% load static batipro_tags %}
 {% block title %}Tableau de bord{% endblock %}
 {% block page_title %}Tableau de bord{% endblock %}
 
 {% block header_actions %}
 <div class="flex items-center gap-2">
-  <div class="inline-flex rounded-lg border border-line bg-surface p-0.5 text-xs">
-    <a href="?period=30d" class="px-2.5 py-1 rounded-md font-medium transition-colors {% if active_period == '30d' %}bg-ink text-white{% else %}text-ink-secondary hover:text-ink{% endif %}">30 jours</a>
-    <a href="?period=month" class="px-2.5 py-1 rounded-md font-medium transition-colors {% if active_period == 'month' %}bg-ink text-white{% else %}text-ink-secondary hover:text-ink{% endif %}">Ce mois</a>
+  <div class="inline-flex rounded-lg border border-line bg-sand-tint p-0.5 text-xs">
+    <a href="?period=30d" class="px-2.5 py-1 rounded-md font-semibold transition-colors {% if active_period == '30d' %}bg-indigo text-[#FAF6EF]{% else %}text-ink-secondary hover:text-indigo{% endif %}">30 jours</a>
+    <a href="?period=month" class="px-2.5 py-1 rounded-md font-semibold transition-colors {% if active_period == 'month' %}bg-indigo text-[#FAF6EF]{% else %}text-ink-secondary hover:text-indigo{% endif %}">Ce mois</a>
   </div>
-  <a href="{% url 'facturation' %}" class="hidden sm:inline-flex btn-accent text-xs py-1.5 px-3">Nouvelle facture</a>
+  <a href="{% url 'facturation' %}" class="hidden sm:inline-flex btn-accent text-xs py-1.5 px-3.5">Nouvelle facture</a>
 </div>
 {% endblock %}
 
 {% block extra_head %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 {% endblock %}
 
 {% block content %}
-<!-- Unified KPI Strip (4 columns separated by hairlines) -->
-<section class="panel overflow-hidden" aria-label="Indicateurs clés">
-  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line">
-    <!-- KPI 1 -->
-    <div class="p-5">
+<!-- HERO EDITORIAL BAND (Indigo + Warm Sand, breaks generic KPI card grid) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch" aria-label="Synthèse du jour">
+  <div class="lg:col-span-7 rounded-xl bg-indigo text-[#FAF6EF] overflow-hidden flex flex-col justify-between shadow-card">
+    <div class="p-6 sm:p-7 space-y-3.5">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-medium text-ink-secondary">Chiffre d'affaires ({{ period_label|lower }})</span>
+        <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#D7B075]">Synthèse · {{ period_label }}</span>
+        <span class="font-mono text-[11px] text-[#99A8C2]">{{ active_paid }} payée{{ active_paid|pluralize }} / {{ active_emitted }} émise{{ active_emitted|pluralize }}</span>
       </div>
-      <div class="mt-2.5 text-2xl font-semibold tracking-tight text-ink tabular-nums">{{ active_ca|fcfa }}</div>
-      <div class="mt-1.5 text-xs text-ink-muted tabular-nums">
-        {{ active_paid }} payée{{ active_paid|pluralize }}{% if active_partial > 0 %}, {{ active_partial }} à crédit{% endif %} sur {{ active_emitted }} émise{{ active_emitted|pluralize }}
+      <div class="font-display text-4xl sm:text-5xl xl:text-[62px] font-extrabold leading-[0.95] tracking-tight tabular-nums text-[#FAF6EF]">
+        {{ active_ca|fcfa }}
+      </div>
+      <p class="text-sm sm:text-[15px] leading-relaxed text-[#D6DFEC] max-w-xl">
+        <strong class="text-white">{{ active_paid }} facture{{ active_paid|pluralize }} réglée{{ active_paid|pluralize }}</strong> sur la période{% if active_partial > 0 %} et <strong class="text-white">{{ active_partial }} à crédit partiel</strong>{% endif %}.
+        {% if invoices_pending_now > 0 %}<strong class="text-[#F5C585]">{{ invoices_pending_now }} facture{{ invoices_pending_now|pluralize }}</strong> attend{{ invoices_pending_now|pluralize:",ent" }} au guichet{% else %}Aucune facture en attente en caisse{% endif %}{% if low_stock_products|length > 0 %}, et <strong class="text-[#F5C585]">{{ low_stock_products|length }} article{{ low_stock_products|pluralize }}</strong> passe{{ low_stock_products|pluralize:",nt" }} sous seuil{% endif %}.
+      </p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 bg-indigo-dark border-t border-white/10 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
+      <div class="px-5 py-3.5">
+        <div class="text-[10.5px] uppercase tracking-wider text-[#8FA0BE]">Activité 7 jours</div>
+        <div class="font-display text-lg font-bold text-[#FAF6EF] tabular-nums mt-0.5">{{ ca_week|fcfa }}</div>
+      </div>
+      <div class="px-5 py-3.5">
+        <div class="text-[10.5px] uppercase tracking-wider text-[#8FA0BE]">Valeur du stock</div>
+        <div class="font-display text-lg font-bold text-[#FAF6EF] tabular-nums mt-0.5">{{ stock_total_value|fcfa }}</div>
+      </div>
+      <div class="px-5 py-3.5">
+        <div class="text-[10.5px] uppercase tracking-wider text-[#8FA0BE]">Marge transport</div>
+        <div class="font-display text-lg font-bold text-[#6CE0A9] tabular-nums mt-0.5">{{ transport_company_net|fcfa }}</div>
       </div>
     </div>
+  </div>
 
-    <!-- KPI 2 -->
-    <div class="p-5">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-medium text-ink-secondary">Activité récente</span>
-        {% if invoices_pending_now > 0 %}
-        <a href="{% url 'caisse' %}" class="badge badge-warning">{{ invoices_pending_now }} en attente</a>
-        {% endif %}
+  <!-- Right Warm-Sand Focal Panel -->
+  <div class="lg:col-span-5 panel p-6 flex flex-col justify-between gap-5">
+    <div class="flex items-start justify-between gap-3 pb-5 border-b border-line">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Guichet &amp; encaissements</div>
+        <div class="font-display text-3xl font-extrabold text-accent tabular-nums mt-1">{{ ca_day|fcfa }}</div>
+        <p class="text-xs text-ink-muted mt-1">Encaissé aujourd'hui · {% if invoices_pending_now > 0 %}{{ invoices_pending_now }} facture{{ invoices_pending_now|pluralize }} à encaisser{% else %}File de caisse à jour{% endif %}</p>
       </div>
-      <div class="mt-2.5 text-2xl font-semibold tracking-tight text-ink tabular-nums">{{ ca_week|fcfa }}</div>
-      <div class="mt-1.5 text-xs text-ink-muted tabular-nums">
-        Semaine en cours · Aujourd'hui : {{ ca_day|fcfa }}
-      </div>
+      <a href="{% url 'caisse' %}" class="btn-secondary text-xs py-1.5 px-3 shrink-0">Caisse →</a>
     </div>
 
-    <!-- KPI 3 -->
-    <div class="p-5 sm:border-t xl:border-t-0 border-line">
+    <div class="space-y-1.5">
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-medium text-ink-secondary">Encours crédits</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Encours crédits entreprises</span>
         {% if near_limit_customers|length > 0 %}
-        <span class="badge badge-warning">{{ near_limit_customers|length }} proche plafond</span>
+        <span class="badge badge-accent">{{ near_limit_customers|length }} proche plafond</span>
         {% endif %}
       </div>
-      <div class="mt-2.5 text-2xl font-semibold tracking-tight text-ink tabular-nums">{{ total_receivables|fcfa }}</div>
-      <div class="mt-1.5 text-xs text-ink-muted">
-        {{ credit_customers|length }} compte{{ credit_customers|length|pluralize }} entreprise actif{{ credit_customers|length|pluralize }}
-      </div>
-    </div>
-
-    <!-- KPI 4 -->
-    <div class="p-5 sm:border-t xl:border-t-0 border-line">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-xs font-medium text-ink-secondary">Valeur du stock</span>
-        {% if low_stock_products|length > 0 %}
-        <a href="{% url 'stocks' %}" class="badge badge-danger">{{ low_stock_products|length }} sous seuil</a>
-        {% endif %}
-      </div>
-      <div class="mt-2.5 text-2xl font-semibold tracking-tight text-ink tabular-nums">{{ stock_total_value|fcfa }}</div>
-      <div class="mt-1.5 text-xs text-ink-muted tabular-nums">
-        {% if out_of_stock_count > 0 %}{{ out_of_stock_count }} rupture{{ out_of_stock_count|pluralize }} · {% endif %}Valorisation au prix de vente
-      </div>
+      <div class="font-display text-3xl font-bold text-indigo tabular-nums">{{ total_receivables|fcfa }}</div>
+      <p class="text-xs text-ink-muted">{{ credit_customers|length }} compte{{ credit_customers|length|pluralize }} entreprise actif{{ credit_customers|length|pluralize }} · <a href="{% url 'clients' %}" class="font-semibold text-accent-text hover:underline">Voir les plafonds</a></p>
     </div>
   </div>
 </section>
 
+<!-- MATIÈRES PHARES AU DÉPÔT (Real WebP photos wired to live top sales & low stock) -->
+{% if top_products or low_stock_products %}
+<section aria-label="Matières phares au dépôt" class="space-y-3">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 class="font-display text-lg font-bold text-indigo tracking-tight">Matières phares au dépôt</h2>
+    <span class="text-xs text-ink-muted">Sorties sur 30 jours et vigilance stock</span>
+  </div>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+    {% for item in top_products|slice:":4" %}
+    <a href="{% url 'stocks' %}" class="group relative h-36 sm:h-40 rounded-xl overflow-hidden border border-line bg-indigo block">
+      <img src="{% static item.product_name_snapshot|material_photo %}" alt="{{ item.product_name_snapshot }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
+      <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-indigo-dark/35 to-indigo-dark/15 p-3.5 flex flex-col justify-between">
+        <span class="self-start rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider {% if forloop.first %}bg-[#FAF6EF]/95 text-indigo{% else %}bg-indigo-dark/75 text-[#E8C07A] border border-white/15{% endif %}">
+          {% if forloop.first %}N° 1 des ventes{% else %}Top {{ forloop.counter }} · 30 j{% endif %}
+        </span>
+        <div>
+          <div class="font-display text-sm sm:text-[15px] font-bold text-[#FAF6EF] leading-snug">{{ item.product_name_snapshot|tight_name }}</div>
+          <div class="text-[11.5px] text-[#E5D9C7] tabular-nums mt-0.5">{{ item.total_qty|qty }} {{ item.unit_snapshot }} · {{ item.total_rev|fcfa }}</div>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="weave-thin rounded-full overflow-hidden"></div>
+
 <!-- Charts Row -->
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-  <!-- 14-day Sales Bar Chart -->
   <div class="lg:col-span-8 panel flex flex-col">
     <div class="panel-header">
       <div>
@@ -88,13 +113,12 @@
       <span class="text-xs text-ink-muted tabular-nums">FCFA</span>
     </div>
     <div class="p-5 flex-1">
-      <div class="h-64 relative">
+      <div class="h-60 relative">
         <canvas id="salesChart"></canvas>
       </div>
     </div>
   </div>
 
-  <!-- Treasury Breakdown by Channel -->
   <div class="lg:col-span-4 panel flex flex-col">
     <div class="panel-header">
       <div>
@@ -109,67 +133,60 @@
         <canvas id="treasuryChart"></canvas>
         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-6">
           <span class="text-[11px] text-ink-muted">Total encaissé</span>
-          <span class="text-sm font-semibold text-ink tabular-nums mt-0.5">{{ active_treasury_total|fcfa }}</span>
+          <span class="font-display text-sm font-bold text-indigo tabular-nums mt-0.5">{{ active_treasury_total|fcfa }}</span>
         </div>
       </div>
 
       <div class="space-y-2.5 pt-3 border-t border-line text-[13px]">
         <div class="flex items-center justify-between gap-2">
           <span class="flex items-center gap-2 text-ink-secondary">
-            <span class="h-2.5 w-2.5 rounded-sm bg-[#181715]"></span>
+            <span class="h-2.5 w-2.5 rounded-sm bg-indigo"></span>
             Espèces
           </span>
-          <span class="tabular-nums font-medium text-ink">
+          <span class="tabular-nums font-semibold text-ink">
             {{ active_treasury.CASH|fcfa }}
-            <span class="text-xs text-ink-muted ml-1">({{ treasury_shares.CASH }} %)</span>
+            <span class="text-xs font-normal text-ink-muted ml-1">({{ treasury_shares.CASH }} %)</span>
           </span>
         </div>
         <div class="flex items-center justify-between gap-2">
           <span class="flex items-center gap-2 text-ink-secondary">
-            <span class="h-2.5 w-2.5 rounded-sm bg-[#B84A24]"></span>
+            <span class="h-2.5 w-2.5 rounded-sm bg-accent"></span>
             Mobile Money
           </span>
-          <span class="tabular-nums font-medium text-ink">
+          <span class="tabular-nums font-semibold text-ink">
             {{ active_treasury.MOBILE_MONEY|fcfa }}
-            <span class="text-xs text-ink-muted ml-1">({{ treasury_shares.MOBILE_MONEY }} %)</span>
+            <span class="text-xs font-normal text-ink-muted ml-1">({{ treasury_shares.MOBILE_MONEY }} %)</span>
           </span>
         </div>
         <div class="flex items-center justify-between gap-2">
           <span class="flex items-center gap-2 text-ink-secondary">
-            <span class="h-2.5 w-2.5 rounded-sm bg-[#78716C]"></span>
+            <span class="h-2.5 w-2.5 rounded-sm bg-ochre"></span>
             Virements confirmés
           </span>
-          <span class="tabular-nums font-medium text-ink">
+          <span class="tabular-nums font-semibold text-ink">
             {{ active_treasury.BANK_TRANSFER_CONFIRMED|fcfa }}
-            <span class="text-xs text-ink-muted ml-1">({{ treasury_shares.BANK }} %)</span>
+            <span class="text-xs font-normal text-ink-muted ml-1">({{ treasury_shares.BANK }} %)</span>
           </span>
         </div>
         {% if active_treasury.BANK_TRANSFER_PENDING > 0 %}
-        <div class="flex items-center justify-between gap-2 pt-2 border-t border-line/70 text-xs text-[#A15C07]">
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-line/70 text-xs text-[#9A6512]">
           <span>Virements en attente</span>
-          <span class="tabular-nums font-medium">{{ active_treasury.BANK_TRANSFER_PENDING|fcfa }}</span>
+          <span class="tabular-nums font-semibold">{{ active_treasury.BANK_TRANSFER_PENDING|fcfa }}</span>
         </div>
         {% endif %}
       </div>
     </div>
     {% else %}
     <div class="empty-state flex-1">
-      <div class="empty-state-icon">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-      </div>
-      <div class="text-sm font-medium text-ink">Aucun encaissement sur la période</div>
+      <div class="text-sm font-semibold text-indigo">Aucun encaissement sur la période</div>
       <p class="text-xs text-ink-muted mt-1 max-w-[220px]">Les règlements validés en caisse apparaîtront ici par mode de paiement.</p>
-      {% if active_period == 'month' %}
-      <a href="?period=30d" class="btn-secondary text-xs mt-4 py-1.5 px-3">Voir les 30 derniers jours</a>
-      {% endif %}
     </div>
     {% endif %}
   </div>
 </section>
 
-<!-- Clients Credit + Transport Row -->
+<!-- Credit Accounts & Transport -->
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-  <!-- Credit Customers Table -->
   <div class="lg:col-span-7 panel overflow-hidden">
     <div class="panel-header">
       <div>
@@ -192,15 +209,15 @@
         <tbody>
           {% for c in credit_customers %}
           <tr>
-            <td class="font-medium text-ink">{{ c.full_name|client_name|tight_name }}</td>
-            <td class="text-right tabular-nums font-medium">{{ c.current_balance|fcfa }}</td>
+            <td class="font-semibold text-indigo">{{ c.full_name|client_name|tight_name }}</td>
+            <td class="text-right tabular-nums font-semibold">{{ c.current_balance|fcfa }}</td>
             <td class="text-right tabular-nums text-ink-muted">{{ c.credit_limit|fcfa }}</td>
             <td>
               <div class="flex items-center gap-2">
-                <div class="flex-1 h-1.5 rounded-full bg-surface-muted overflow-hidden">
-                  <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-[#B42318]{% elif c.credit_usage_pct >= 65 %}bg-[#C2572A]{% else %}bg-ink{% endif %}" style="width: {{ c.credit_usage_pct_css }}%"></div>
+                <div class="flex-1 h-1.5 rounded-full bg-sand-deep overflow-hidden">
+                  <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-[#9F2519]{% elif c.credit_usage_pct >= 65 %}bg-accent{% else %}bg-indigo{% endif %}" style="width: {{ c.credit_usage_pct_css }}%"></div>
                 </div>
-                <span class="text-xs tabular-nums text-ink-muted w-9 text-right">{{ c.credit_usage_pct|floatformat:0 }} %</span>
+                <span class="text-xs tabular-nums font-semibold text-ink-secondary w-9 text-right">{{ c.credit_usage_pct|floatformat:0 }} %</span>
               </div>
             </td>
           </tr>
@@ -210,13 +227,12 @@
     </div>
     {% else %}
     <div class="empty-state">
-      <div class="text-sm font-medium text-ink">Aucun compte à crédit actif</div>
+      <div class="text-sm font-semibold text-indigo">Aucun compte à crédit actif</div>
       <p class="text-xs text-ink-muted mt-1">Configurez un plafond sur une fiche client entreprise pour suivre ses encours.</p>
     </div>
     {% endif %}
   </div>
 
-  <!-- Transport Summary -->
   <div class="lg:col-span-5 panel flex flex-col">
     <div class="panel-header">
       <div>
@@ -225,34 +241,33 @@
       </div>
       <a href="{% url 'livraisons' %}" class="btn-ghost text-accent-text hover:text-accent">Voir tout →</a>
     </div>
-    <div class="p-5 grid grid-cols-2 gap-4 flex-1 content-center">
-      <div class="rounded-lg border border-line bg-surface-subtle p-3.5">
+    <div class="p-5 grid grid-cols-2 gap-3.5 flex-1 content-center">
+      <div class="rounded-lg border border-line bg-sand-tint p-3.5">
         <div class="text-xs text-ink-muted">Livraisons validées</div>
-        <div class="mt-1.5 text-lg font-semibold text-ink tabular-nums">{{ deliveries_count }}</div>
+        <div class="mt-1 font-display text-xl font-bold text-indigo tabular-nums">{{ deliveries_count }}</div>
         <div class="text-xs text-ink-muted mt-0.5 tabular-nums">{{ deliveries_done }} livrée{{ deliveries_done|pluralize }}</div>
       </div>
-      <div class="rounded-lg border border-line bg-surface-subtle p-3.5">
+      <div class="rounded-lg border border-line bg-sand-tint p-3.5">
         <div class="text-xs text-ink-muted">Frais facturés</div>
-        <div class="mt-1.5 text-lg font-semibold text-ink tabular-nums">{{ transport_billed|fcfa }}</div>
+        <div class="mt-1 font-display text-xl font-bold text-indigo tabular-nums">{{ transport_billed|fcfa }}</div>
         <div class="text-xs text-ink-muted mt-0.5">Refacturés aux clients</div>
       </div>
-      <div class="rounded-lg border border-line bg-surface-subtle p-3.5">
-        <div class="text-xs text-ink-muted">À reverser au transporteur</div>
-        <div class="mt-1.5 text-lg font-semibold text-[#A15C07] tabular-nums">{{ partner_due_now|fcfa }}</div>
+      <div class="rounded-lg border border-line bg-sand-tint p-3.5">
+        <div class="text-xs text-ink-muted">À reverser</div>
+        <div class="mt-1 font-display text-xl font-bold text-accent tabular-nums">{{ partner_due_now|fcfa }}</div>
         <div class="text-xs text-ink-muted mt-0.5">En attente de règlement</div>
       </div>
-      <div class="rounded-lg border border-line bg-surface-subtle p-3.5">
+      <div class="rounded-lg border border-line bg-sand-tint p-3.5">
         <div class="text-xs text-ink-muted">Marge transport</div>
-        <div class="mt-1.5 text-lg font-semibold text-[#157347] tabular-nums">{{ transport_company_net|fcfa }}</div>
+        <div class="mt-1 font-display text-xl font-bold text-savannah tabular-nums">{{ transport_company_net|fcfa }}</div>
         <div class="text-xs text-ink-muted mt-0.5">Part nette conservée</div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Bottom Operational Tables Row -->
+<!-- Bottom Operational Row -->
 <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-  <!-- Top Articles -->
   <div class="lg:col-span-5 panel overflow-hidden">
     <div class="panel-header">
       <h2 class="panel-title">Articles les plus vendus (30 j)</h2>
@@ -268,11 +283,11 @@
           </tr>
         </thead>
         <tbody>
-          {% for tp in top_products %}
+          {% for item in top_products %}
           <tr>
-            <td class="font-medium text-ink leading-snug">{{ tp.product_name_snapshot|tight_name }}</td>
-            <td class="text-right tabular-nums text-ink-secondary whitespace-nowrap">{{ tp.total_qty|qty }} {{ tp.unit_snapshot }}</td>
-            <td class="text-right tabular-nums font-medium whitespace-nowrap">{{ tp.total_rev|fcfa }}</td>
+            <td class="font-medium text-ink">{{ item.product_name_snapshot|tight_name }}</td>
+            <td class="text-right tabular-nums text-ink-secondary whitespace-nowrap">{{ item.total_qty|qty }} {{ item.unit_snapshot }}</td>
+            <td class="text-right tabular-nums font-semibold text-indigo whitespace-nowrap">{{ item.total_rev|fcfa }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -285,7 +300,6 @@
     {% endif %}
   </div>
 
-  <!-- Low Stock Alerts -->
   <div class="lg:col-span-3 panel overflow-hidden flex flex-col">
     <div class="panel-header">
       <h2 class="panel-title">Stocks sous seuil</h2>
@@ -296,10 +310,10 @@
       {% for p in low_stock_products %}
       <div class="px-4 py-3 flex items-center justify-between gap-2.5">
         <div class="min-w-0">
-          <div class="text-[13px] font-medium text-ink leading-snug">{{ p.name|tight_name }}</div>
+          <div class="text-[13px] font-semibold text-ink leading-snug">{{ p.name|tight_name }}</div>
           <div class="text-xs text-ink-muted tabular-nums">Seuil : {{ p.alert_threshold|qty }} {{ p.unit }}</div>
         </div>
-        <span class="badge {% if p.is_out_of_stock %}badge-danger{% else %}badge-warning{% endif %} tabular-nums shrink-0">
+        <span class="badge {% if p.is_out_of_stock %}badge-danger{% else %}badge-accent{% endif %} tabular-nums shrink-0">
           {{ p.stock_qty|qty }} {{ p.unit }}
         </span>
       </div>
@@ -307,13 +321,12 @@
     </div>
     {% else %}
     <div class="empty-state flex-1">
-      <div class="text-sm font-medium text-[#157347]">Tous les stocks sont bons</div>
+      <div class="text-sm font-semibold text-savannah">Tous les stocks sont bons</div>
       <p class="text-xs text-ink-muted mt-1">Aucun article sous son seuil d'alerte.</p>
     </div>
     {% endif %}
   </div>
 
-  <!-- Recent Cash Closings -->
   <div class="lg:col-span-4 panel overflow-hidden">
     <div class="panel-header">
       <h2 class="panel-title">Dernières clôtures de caisse</h2>
@@ -333,13 +346,13 @@
           {% for s in recent_closings %}
           <tr>
             <td>
-              <div class="font-medium text-ink">{{ s.cashier.full_name|clean_name }}</div>
+              <div class="font-semibold text-indigo">{{ s.cashier.full_name|clean_name }}</div>
               <div class="text-[11px] text-ink-muted tabular-nums">{{ s.opened_at|date_lome:"short" }} · {{ s.get_status_display }}</div>
             </td>
-            <td class="text-right tabular-nums font-medium whitespace-nowrap">{{ s.expected_cash|fcfa }}</td>
+            <td class="text-right tabular-nums font-semibold whitespace-nowrap">{{ s.expected_cash|fcfa }}</td>
             <td class="text-right tabular-nums whitespace-nowrap">
               {% if s.variance is not None %}
-                <span class="{% if s.variance == 0 %}text-[#157347]{% else %}text-[#B42318] font-semibold{% endif %}">{{ s.variance|fcfa }}</span>
+                <span class="{% if s.variance == 0 %}text-savannah font-semibold{% else %}text-[#9F2519] font-semibold{% endif %}">{{ s.variance|fcfa }}</span>
               {% else %}
                 <span class="badge badge-success">En cours</span>
               {% endif %}
@@ -365,7 +378,7 @@ document.addEventListener("DOMContentLoaded", function() {
   const tres = {{ treasury_json|safe }};
 
   function fmtFcfa(n) {
-    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f') + '\u00a0FCFA';
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0FCFA';
   }
   function fmtCompact(v) {
     if (v >= 1000000) return (v / 1000000).toFixed(1).replace('.', ',') + ' M';
@@ -382,8 +395,8 @@ document.addEventListener("DOMContentLoaded", function() {
         datasets: [{
           label: 'Ventes',
           data: days.map(d => Number(d.value)),
-          backgroundColor: '#B84A24',
-          hoverBackgroundColor: '#181715',
+          backgroundColor: '#A63E20',
+          hoverBackgroundColor: '#16233E',
           borderRadius: { topLeft: 4, topRight: 4 },
           maxBarThickness: 24,
         }]
@@ -394,35 +407,26 @@ document.addEventListener("DOMContentLoaded", function() {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#161513',
-            titleColor: '#A8A29E',
-            bodyColor: '#FFFFFF',
+            backgroundColor: '#16233E',
+            titleColor: '#E8C07A',
+            bodyColor: '#FAF6EF',
             padding: 10,
             cornerRadius: 8,
             displayColors: false,
-            callbacks: {
-              label: (ctx) => fmtFcfa(ctx.parsed.y)
-            }
+            callbacks: { label: (ctx) => fmtFcfa(ctx.parsed.y) }
           }
         },
         scales: {
           y: {
             beginAtZero: true,
+            grid: { color: '#EBE2D4' },
             border: { display: false },
-            grid: { color: '#ECEAE4' },
-            ticks: {
-              color: '#78716C',
-              font: { family: 'Inter', size: 11 },
-              callback: (v) => fmtCompact(v)
-            }
+            ticks: { color: '#6B6258', font: { size: 11 }, callback: fmtCompact }
           },
           x: {
-            border: { display: false },
             grid: { display: false },
-            ticks: {
-              color: '#78716C',
-              font: { family: 'Inter', size: 11 }
-            }
+            border: { display: false },
+            ticks: { color: '#6B6258', font: { size: 11 } }
           }
         }
       }
@@ -431,37 +435,33 @@ document.addEventListener("DOMContentLoaded", function() {
 
   const tCtx = document.getElementById('treasuryChart');
   if (tCtx && window.Chart) {
-    const vals = [Number(tres.cash), Number(tres.momo), Number(tres.bank)];
-    if (vals.some(v => v > 0)) {
-      new Chart(tCtx, {
-        type: 'doughnut',
-        data: {
-          labels: ['Espèces', 'Mobile Money', 'Virements'],
-          datasets: [{
-            data: vals,
-            backgroundColor: ['#181715', '#B84A24', '#78716C'],
-            borderColor: '#FFFFFF',
-            borderWidth: 2,
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '76%',
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#161513',
-              padding: 10,
-              cornerRadius: 8,
-              callbacks: {
-                label: (ctx) => ' ' + fmtFcfa(ctx.parsed)
-              }
-            }
+    new Chart(tCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Espèces', 'Mobile Money', 'Virements confirmés'],
+        datasets: [{
+          data: [Number(tres.cash || 0), Number(tres.momo || 0), Number(tres.bank || 0)],
+          backgroundColor: ['#16233E', '#A63E20', '#C88A2E'],
+          borderWidth: 0,
+          hoverOffset: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#16233E',
+            bodyColor: '#FAF6EF',
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: { label: (ctx) => ctx.label + ' : ' + fmtFcfa(ctx.parsed) }
           }
         }
-      });
-    }
+      }
+    });
   }
 });
 </script>

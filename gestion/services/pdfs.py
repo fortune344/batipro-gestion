@@ -9,21 +9,24 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, A5
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
+from reportlab.graphics.shapes import Drawing, Rect
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from gestion.models import CompanySettings, InvoiceStatus, PaymentMethod
 
-# BâtiPro Studio Palette (matches web design system)
-INK = colors.HexColor("#181715")
-INK_SECONDARY = colors.HexColor("#57534E")
-INK_MUTED = colors.HexColor("#78716C")
-LINE = colors.HexColor("#E7E5E0")
-LINE_STRONG = colors.HexColor("#D6D3CC")
-SURFACE_SUBTLE = colors.HexColor("#FAF9F6")
-SURFACE_MUTED = colors.HexColor("#F3F1EC")
-ACCENT = colors.HexColor("#B84A24")
-SUCCESS = colors.HexColor("#157347")
-WARNING = colors.HexColor("#A15C07")
-DANGER = colors.HexColor("#B42318")
+# BâtiPro Latérite Palette (matches web design system)
+INK = colors.HexColor("#16233E")
+INK_SECONDARY = colors.HexColor("#4C453E")
+INK_MUTED = colors.HexColor("#6B6258")
+LINE = colors.HexColor("#DDD0BC")
+LINE_STRONG = colors.HexColor("#C9B99F")
+SURFACE_SUBTLE = colors.HexColor("#FAF6EF")
+SURFACE_MUTED = colors.HexColor("#F3ECE1")
+ACCENT = colors.HexColor("#A63E20")
+OCHRE = colors.HexColor("#C88A2E")
+SAND_DEEP = colors.HexColor("#E5D9C7")
+SUCCESS = colors.HexColor("#1B6B49")
+WARNING = colors.HexColor("#9A6512")
+DANGER = colors.HexColor("#9F2519")
 
 LOME_TZ = ZoneInfo("Africa/Lome")
 
@@ -78,30 +81,75 @@ def _styles():
     }
 
 
+def _logo_drawing(size: float = 28) -> Drawing:
+    """BâtiPro geometric masonry / Éwé monogram in Indigo, Laterite, Ochre & Sand."""
+    d = Drawing(size, size)
+    s = size / 40.0
+    d.add(Rect(0, 0, 40 * s, 40 * s, rx=7 * s, ry=7 * s, fillColor=INK, strokeColor=None))
+    d.add(Rect(8 * s, 9 * s, 14 * s, 6 * s, rx=1 * s, ry=1 * s, fillColor=ACCENT, strokeColor=None))
+    d.add(Rect(24 * s, 9 * s, 8 * s, 6 * s, rx=1 * s, ry=1 * s, fillColor=SURFACE_SUBTLE, strokeColor=None))
+    d.add(Rect(8 * s, 17 * s, 8 * s, 6 * s, rx=1 * s, ry=1 * s, fillColor=OCHRE, strokeColor=None))
+    d.add(Rect(18 * s, 17 * s, 14 * s, 6 * s, rx=1 * s, ry=1 * s, fillColor=SURFACE_SUBTLE, strokeColor=None))
+    d.add(Rect(8 * s, 25 * s, 14 * s, 6 * s, rx=1 * s, ry=1 * s, fillColor=SURFACE_SUBTLE, strokeColor=None))
+    d.add(Rect(24 * s, 25 * s, 8 * s, 6 * s, rx=1 * s, ry=1 * s, fillColor=ACCENT, strokeColor=None))
+    return d
+
+
+def _weave_strip(usable_w: float, h: float = 3.2) -> Drawing:
+    """Discreet Éwé / Kente-inspired geometric crown strip."""
+    d = Drawing(usable_w, h)
+    pattern = [(24, INK), (16, ACCENT), (8, OCHRE), (16, INK), (8, SAND_DEEP), (16, ACCENT), (8, OCHRE)]
+    x = 0.0
+    while x < usable_w:
+        for w, col in pattern:
+            if x >= usable_w:
+                break
+            seg = min(float(w), usable_w - x)
+            d.add(Rect(x, 0, seg, h, fillColor=col, strokeColor=None))
+            x += seg
+    return d
+
+
 def _header_block(title: str, meta_lines: list[str], usable_w: float, st: dict):
     c = CompanySettings.get_solo()
-    # Architectural terracotta top bar + clean two-column typographic header
-    left = Paragraph(
-        f"<b><font size='12' color='#181715'>{c.company_name}</font></b><br/>"
-        f"<font size='7.8' color='#78716C'>{c.address}<br/>"
+    logo = _logo_drawing(28)
+    company_p = Paragraph(
+        f"<b><font size='12' color='#16233E'>{c.company_name}</font></b><br/>"
+        f"<font size='7.8' color='#6B6258'>{c.address}<br/>"
         f"Tél. : {c.phone} · {c.email}<br/>"
         f"NIF : {c.nif} · RCCM : {c.rccm}</font>",
         st["body"],
     )
+    left_inner = Table([[logo, company_p]], colWidths=[34, usable_w * 0.56 - 34])
+    left_inner.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+    ]))
     right = Paragraph(
-        f"<b><font size='11' color='#B84A24'>{title}</font></b><br/>"
+        f"<b><font size='11' color='#A63E20'>{title}</font></b><br/>"
         + "<br/>".join(meta_lines),
         st["doc_meta"],
     )
-    t = Table([[left, right]], colWidths=[usable_w * 0.56, usable_w * 0.44])
+    t = Table(
+        [
+            [_weave_strip(usable_w, 3.2), ""],
+            [left_inner, right],
+        ],
+        colWidths=[usable_w * 0.56, usable_w * 0.44],
+    )
     t.setStyle(TableStyle([
+        ("SPAN", (0, 0), (1, 0)),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("TOPPADDING", (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+        ("TOPPADDING", (0, 0), (1, 0), 0),
+        ("BOTTOMPADDING", (0, 0), (1, 0), 7),
+        ("TOPPADDING", (0, 1), (1, 1), 2),
+        ("BOTTOMPADDING", (0, 1), (1, 1), 10),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-        ("LINEABOVE", (0, 0), (-1, 0), 2.2, ACCENT),
-        ("LINEBELOW", (0, 0), (-1, -1), 0.75, LINE_STRONG),
+        ("LINEBELOW", (0, 1), (1, 1), 0.75, LINE_STRONG),
     ]))
     return t
 
@@ -165,9 +213,9 @@ def build_invoice_pdf(invoice, page_format: str = "A4") -> bytes:
         _header_block(
             "FACTURE CLIENT",
             [
-                f"N° <font color='#181715'><b>{invoice.invoice_number}</b></font>",
+                f"N° <font color='#16233E'><b>{invoice.invoice_number}</b></font>",
                 f"Émise le {fmt_dt(invoice.created_at)}",
-                f"Statut : <font color='#181715'><b>{status_label}</b></font>",
+                f"Statut : <font color='#16233E'><b>{status_label}</b></font>",
             ],
             w,
             st,
@@ -177,7 +225,7 @@ def build_invoice_pdf(invoice, page_format: str = "A4") -> bytes:
 
     cust = invoice.customer
     story.append(_info_box(
-        f"<b><font color='#181715'>Client :</font></b> {_client_name(cust.full_name)}<br/><font size='8' color='#6B6760'>Type : {cust.get_type_display()}</font><br/>"
+        f"<b><font color='#16233E'>Client :</font></b> {_client_name(cust.full_name)}<br/><font size='8' color='#6B6760'>Type : {cust.get_type_display()}</font><br/>"
         f"Tél. : {cust.phone or '—'} · Adresse : {cust.address or '—'}<br/>"
         f"Établie par : {_clean_name(invoice.created_by.full_name)}",
         w,
@@ -233,7 +281,7 @@ def build_invoice_pdf(invoice, page_format: str = "A4") -> bytes:
         d = invoice.delivery
         story.append(Spacer(1, 4.5 * mm))
         story.append(_info_box(
-            f"<b><font color='#181715'>Livraison chantier :</font></b> {d.delivery_address} · Contact : {d.site_contact}<br/>"
+            f"<b><font color='#16233E'>Livraison chantier :</font></b> {d.delivery_address} · Contact : {d.site_contact}<br/>"
             f"Date prévue : {d.scheduled_date.strftime('%d/%m/%Y')} · Transporteur : {d.partner.name}",
             w,
             st,
@@ -271,17 +319,17 @@ def build_receipt_and_exit_slip_pdf(invoice, payment=None) -> bytes:
         _header_block(
             "REÇU &amp; BON DE SORTIE",
             [
-                f"Facture <font color='#181715'><b>{invoice.invoice_number}</b></font>",
+                f"Facture <font color='#16233E'><b>{invoice.invoice_number}</b></font>",
                 f"Validée le {fmt_dt(invoice.validated_at or invoice.created_at)}",
-                f"Statut : <font color='#181715'><b>{status_label}</b></font>",
+                f"Statut : <font color='#16233E'><b>{status_label}</b></font>",
             ],
             w,
             st,
         ),
         Spacer(1, 4 * mm),
         _info_box(
-            f"<b><font color='#181715'>Client :</font></b> {_client_name(invoice.customer.full_name)}<br/>"
-            f"<b><font color='#181715'>{pay_line}</font></b>{ref_line}<br/>"
+            f"<b><font color='#16233E'>Client :</font></b> {_client_name(invoice.customer.full_name)}<br/>"
+            f"<b><font color='#16233E'>{pay_line}</font></b>{ref_line}<br/>"
             f"Total : {fmt_fcfa(invoice.total_amount)} · Réglé : {fmt_fcfa(invoice.paid_amount)} · Reste dû : <b>{fmt_fcfa(invoice.balance_due)}</b>",
             w,
             st,
@@ -335,8 +383,8 @@ def build_delivery_note_pdf(delivery) -> bytes:
         _header_block(
             "BON DE LIVRAISON CHANTIER",
             [
-                f"Facture <font color='#181715'><b>{inv.invoice_number}</b></font>",
-                f"Date prévue : <font color='#181715'><b>{delivery.scheduled_date.strftime('%d/%m/%Y')}</b></font>",
+                f"Facture <font color='#16233E'><b>{inv.invoice_number}</b></font>",
+                f"Date prévue : <font color='#16233E'><b>{delivery.scheduled_date.strftime('%d/%m/%Y')}</b></font>",
                 f"Statut : {delivery.get_status_display()}",
             ],
             w,
@@ -344,9 +392,9 @@ def build_delivery_note_pdf(delivery) -> bytes:
         ),
         Spacer(1, 5 * mm),
         _info_box(
-            f"<b><font color='#181715'>Destinataire :</font></b> {_client_name(inv.customer.full_name)}<br/>"
-            f"<b><font color='#181715'>Chantier :</font></b> {delivery.delivery_address} · Contact : {delivery.site_contact}<br/>"
-            f"<b><font color='#181715'>Transporteur :</font></b> {delivery.partner.name} ({delivery.partner.contact_phone or '—'})",
+            f"<b><font color='#16233E'>Destinataire :</font></b> {_client_name(inv.customer.full_name)}<br/>"
+            f"<b><font color='#16233E'>Chantier :</font></b> {delivery.delivery_address} · Contact : {delivery.site_contact}<br/>"
+            f"<b><font color='#16233E'>Transporteur :</font></b> {delivery.partner.name} ({delivery.partner.contact_phone or '—'})",
             w,
             st,
         ),
@@ -404,17 +452,17 @@ def build_customer_statement_pdf(customer) -> bytes:
             "RELEVÉ DE COMPTE CLIENT",
             [
                 f"Édité le {now.strftime('%d/%m/%Y à %H:%M')}",
-                f"Plafond : <font color='#181715'><b>{fmt_fcfa(customer.credit_limit)}</b></font>",
-                f"Encours : <font color='#B84A24'><b>{fmt_fcfa(customer.current_balance)}</b></font>",
+                f"Plafond : <font color='#16233E'><b>{fmt_fcfa(customer.credit_limit)}</b></font>",
+                f"Encours : <font color='#A63E20'><b>{fmt_fcfa(customer.current_balance)}</b></font>",
             ],
             w,
             st,
         ),
         Spacer(1, 5 * mm),
         _info_box(
-            f"<b><font color='#181715'>Client :</font></b> {_client_name(customer.full_name)}<br/><font size='8' color='#6B6760'>Type : {customer.get_type_display()}</font><br/>"
+            f"<b><font color='#16233E'>Client :</font></b> {_client_name(customer.full_name)}<br/><font size='8' color='#6B6760'>Type : {customer.get_type_display()}</font><br/>"
             f"Tél. : {customer.phone or '—'} · Adresse : {customer.address or '—'} · Contact : {customer.manager_name or '—'}<br/>"
-            f"Crédit disponible : <b><font color='#157347'>{fmt_fcfa(customer.available_credit)}</font></b>",
+            f"Crédit disponible : <b><font color='#1B6B49'>{fmt_fcfa(customer.available_credit)}</font></b>",
             w,
             st,
         ),
@@ -464,7 +512,7 @@ def build_cash_closing_pdf(session) -> bytes:
         _header_block(
             "RAPPORT DE CLÔTURE DE CAISSE",
             [
-                f"Caissier : <font color='#181715'><b>{_clean_name(session.cashier.full_name)}</b></font>",
+                f"Caissier : <font color='#16233E'><b>{_clean_name(session.cashier.full_name)}</b></font>",
                 f"Ouverture : {fmt_dt(session.opened_at)}",
                 f"Clôture : {fmt_dt(session.closed_at)}",
             ],
@@ -495,7 +543,7 @@ def build_cash_closing_pdf(session) -> bytes:
 
     if session.notes:
         story.append(Spacer(1, 4 * mm))
-        story.append(_info_box(f"<b><font color='#181715'>Observations :</font></b> {session.notes}", w, st))
+        story.append(_info_box(f"<b><font color='#16233E'>Observations :</font></b> {session.notes}", w, st))
 
     story.append(Spacer(1, 5 * mm))
     story.append(Paragraph(f"Détail des encaissements ({len(payments)} opération{'s' if len(payments) > 1 else ''})", st["section"]))
@@ -540,9 +588,9 @@ def build_transport_commissions_pdf(partner, deliveries, period_start, period_en
         _header_block(
             "ÉTAT DES COMMISSIONS TRANSPORT",
             [
-                f"Transporteur : <font color='#181715'><b>{partner.name}</b></font>",
+                f"Transporteur : <font color='#16233E'><b>{partner.name}</b></font>",
                 f"Période : {period_start.strftime('%d/%m/%Y')} au {period_end.strftime('%d/%m/%Y')}",
-                f"Solde à reverser : <font color='#B84A24'><b>{fmt_fcfa(total_unpaid)}</b></font>",
+                f"Solde à reverser : <font color='#A63E20'><b>{fmt_fcfa(total_unpaid)}</b></font>",
             ],
             w,
             st,

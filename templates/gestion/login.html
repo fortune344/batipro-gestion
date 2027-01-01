@@ -5,146 +5,113 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Connexion — {{ company.company_name|default:"BâtiPro Négoce" }}</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161513'/%3E%3Cpath d='M8 23V9h7.5a4 4 0 0 1 2.8 6.8A4.2 4.2 0 0 1 16 23H8Z' fill='none' stroke='%23F8F7F4' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M21 9h3v14h-3z' fill='%23C2572A'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body class="min-h-screen bg-canvas text-ink">
-  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
-    <!-- Left Architectural Brand Panel (Desktop) -->
-    <div class="hidden lg:flex lg:col-span-5 xl:col-span-5 flex-col justify-between bg-sidebar text-stone-200 p-10 xl:p-12 relative overflow-hidden">
-      <!-- Subtle architectural grid lines -->
-      <svg class="absolute inset-0 h-full w-full opacity-[0.06] pointer-events-none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <defs>
-          <pattern id="bp-grid" width="48" height="48" patternUnits="userSpaceOnUse">
-            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#F8F7F4" stroke-width="1"/>
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#bp-grid)"/>
-      </svg>
+<body class="min-h-screen bg-canvas text-ink flex flex-col">
+  <div class="weave-band shrink-0"></div>
 
-      <div class="relative z-10 flex items-center gap-3">
-        <svg class="h-8 w-8 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <rect width="28" height="28" rx="6" fill="#23211E"/>
-          <path d="M6.5 20.5V7.5H13.2C15.1 7.5 16.5 8.7 16.5 10.4C16.5 11.7 15.7 12.7 14.5 13.1C16.1 13.5 17.2 14.8 17.2 16.5C17.2 18.8 15.5 20.5 13 20.5H6.5Z" stroke="#F8F7F4" stroke-width="1.9" stroke-linejoin="round"/>
-          <path d="M9.5 13.2H13" stroke="#F8F7F4" stroke-width="1.6" stroke-linecap="round"/>
-          <rect x="19.5" y="7.5" width="2.8" height="13" rx="0.8" fill="#C2572A"/>
-        </svg>
-        <div class="leading-tight">
-          <div class="text-base font-semibold tracking-tight text-white">BâtiPro</div>
-          <div class="text-xs text-stone-400">{{ company.company_name|default:"BâtiPro Négoce SARL" }}</div>
+  <div class="flex-1 grid lg:grid-cols-12 min-h-[calc(100vh-6px)]">
+    <!-- Left Architectural Brand & Material Showcase -->
+    <section class="hidden lg:flex lg:col-span-6 xl:col-span-7 relative bg-indigo text-[#FAF6EF] overflow-hidden flex-col justify-between p-10 xl:p-14">
+      <img src="{% static 'img/materials/ciment.webp' %}" alt="Dépôt de matériaux BâtiPro" class="absolute inset-0 h-full w-full object-cover opacity-30 mix-blend-luminosity">
+      <div class="absolute inset-0 bg-gradient-to-br from-indigo-dark/95 via-indigo/85 to-indigo-dark/90"></div>
+
+      <div class="relative z-10 flex items-center gap-3.5">
+        <img src="{% static 'img/logo-batipro.svg' %}" alt="BâtiPro" class="h-12 w-12 rounded-xl ring-1 ring-white/20">
+        <div>
+          <div class="font-display text-xl font-bold tracking-tight text-[#FAF6EF]">BâtiPro Négoce</div>
+          <div class="text-xs text-[#C1CDE0]">{{ company.address|default:"Lomé, Togo" }}</div>
         </div>
       </div>
 
-      <div class="relative z-10 max-w-md space-y-7 my-auto py-8">
-        <div class="space-y-4">
-          <div class="h-0.5 w-10 bg-accent"></div>
-          <h2 class="text-2xl xl:text-[28px] font-semibold tracking-tight text-white leading-snug">
-            Gestion commerciale et suivi d'exploitation pour le négoce de matériaux.
-          </h2>
-          <p class="text-sm text-stone-400 leading-relaxed">
-            Facturation au comptoir, encaissement en caisse, suivi des stocks critiques, plafonds de crédit et livraisons chantiers réunis dans un seul outil.
-          </p>
+      <div class="relative z-10 max-w-xl space-y-6">
+        <div class="inline-flex items-center gap-2 rounded-full border border-ochre/40 bg-indigo-dark/70 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-widest text-[#E8C07A]">
+          Négoce de matériaux de construction · Lomé
         </div>
+        <h1 class="font-display text-4xl xl:text-[46px] font-extrabold leading-[1.06] tracking-tight text-[#FAF6EF]">
+          Caisse, stocks et crédits chantier réunis dans un même outil.
+        </h1>
+        <p class="text-sm xl:text-[15px] leading-relaxed text-[#CFD9E8]">
+          Suivez chaque sortie de ciment, de fer à béton et d'agrégats, encaissez au guichet sans erreur de monnaie et maîtrisez les plafonds de vos entreprises clientes.
+        </p>
 
-        <div class="grid grid-cols-2 gap-3.5 pt-6 border-t border-sidebar-border text-xs">
-          <div class="rounded-lg border border-sidebar-border bg-white/[0.02] p-3.5">
-            <div class="font-medium text-white">Facturation</div>
-            <div class="text-stone-400 mt-1 leading-relaxed">Factures clients A4 et A5, bons de livraison PDF</div>
-          </div>
-          <div class="rounded-lg border border-sidebar-border bg-white/[0.02] p-3.5">
-            <div class="font-medium text-white">Caisse &amp; clôtures</div>
-            <div class="text-stone-400 mt-1 leading-relaxed">Espèces, Mobile Money, virements et reçus</div>
-          </div>
-          <div class="rounded-lg border border-sidebar-border bg-white/[0.02] p-3.5">
-            <div class="font-medium text-white">Stocks &amp; alertes</div>
-            <div class="text-stone-400 mt-1 leading-relaxed">Entrées, inventaires et alertes seuil critique</div>
-          </div>
-          <div class="rounded-lg border border-sidebar-border bg-white/[0.02] p-3.5">
-            <div class="font-medium text-white">Crédits &amp; livraisons</div>
-            <div class="text-stone-400 mt-1 leading-relaxed">Plafonds entreprise, relevés et suivi transport</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="relative z-10 text-xs text-stone-500 flex items-center justify-between">
-        <span>{{ company.company_name|default:"BâtiPro Négoce SARL" }}</span>
-        <span>Lomé, Togo</span>
-      </div>
-    </div>
-
-    <!-- Right Form Panel -->
-    <div class="lg:col-span-7 xl:col-span-7 flex flex-col justify-between px-5 py-8 sm:px-10 lg:px-16">
-      <!-- Mobile Brand Header -->
-      <div class="flex lg:hidden items-center gap-2.5">
-        <svg class="h-7 w-7 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <rect width="28" height="28" rx="6" fill="#161513"/>
-          <path d="M6.5 20.5V7.5H13.2C15.1 7.5 16.5 8.7 16.5 10.4C16.5 11.7 15.7 12.7 14.5 13.1C16.1 13.5 17.2 14.8 17.2 16.5C17.2 18.8 15.5 20.5 13 20.5H6.5Z" stroke="#F8F7F4" stroke-width="1.9" stroke-linejoin="round"/>
-          <rect x="19.5" y="7.5" width="2.8" height="13" rx="0.8" fill="#C2572A"/>
-        </svg>
-        <div class="leading-tight">
-          <div class="text-sm font-semibold tracking-tight text-ink">BâtiPro</div>
-          <div class="text-[11px] text-ink-muted">{{ company.company_name|default:"BâtiPro Négoce SARL" }}</div>
-        </div>
-      </div>
-
-      <!-- Centered Login Card -->
-      <div class="w-full max-w-[380px] mx-auto my-auto py-8">
-        <div class="mb-7">
-          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-ink">Connexion à votre espace</h1>
-          <p class="text-sm text-ink-muted mt-1.5">Saisissez vos identifiants professionnels pour accéder à votre poste.</p>
-        </div>
-
-        {% if error %}
-        <div class="mb-5 flex items-start gap-2.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 text-[13px] font-medium text-[#B42318]" role="alert">
-          <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <span>{{ error }}</span>
-        </div>
-        {% endif %}
-
-        <form method="post" class="space-y-4">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ next }}">
-
-          <div>
-            <label for="username" class="field-label">Identifiant</label>
-            <input id="username" name="username" type="text" required autofocus autocomplete="username" class="input-field h-11" placeholder="Votre identifiant">
-          </div>
-
-          <div>
-            <label for="password" class="field-label">Mot de passe</label>
-            <div class="relative">
-              <input id="password" name="password" type="password" required autocomplete="current-password" class="input-field h-11 pr-10" placeholder="••••••••">
-              <button type="button" onclick="togglePassword()" aria-label="Afficher ou masquer le mot de passe" class="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink transition-colors">
-                <svg id="eye-icon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              </button>
+        <!-- Controlled material texture trio -->
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          <div class="relative h-24 rounded-lg overflow-hidden border border-white/15">
+            <img src="{% static 'img/materials/fer-beton.webp' %}" alt="Fer à béton" class="h-full w-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-transparent to-transparent flex items-end p-2.5">
+              <span class="text-[11px] font-semibold text-[#FAF6EF]">Fer à béton HA</span>
             </div>
           </div>
+          <div class="relative h-24 rounded-lg overflow-hidden border border-white/15">
+            <img src="{% static 'img/materials/tole-alu.webp' %}" alt="Tôle Bac Alu" class="h-full w-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-transparent to-transparent flex items-end p-2.5">
+              <span class="text-[11px] font-semibold text-[#FAF6EF]">Tôle Bac Alu</span>
+            </div>
+          </div>
+          <div class="relative h-24 rounded-lg overflow-hidden border border-white/15">
+            <img src="{% static 'img/materials/sable-gravier.webp' %}" alt="Gravier et sable" class="h-full w-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-transparent to-transparent flex items-end p-2.5">
+              <span class="text-[11px] font-semibold text-[#FAF6EF]">Sable &amp; Gravier</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-          <button type="submit" class="btn-accent w-full h-11 text-sm font-medium mt-2">
-            Se connecter
-          </button>
-        </form>
+      <div class="relative z-10 flex items-center justify-between text-xs text-[#99A8C2] border-t border-white/10 pt-5">
+        <span>{{ company.company_name|default:"BâtiPro Négoce SARL" }}</span>
+        <span class="font-mono">Accès par profil métier</span>
+      </div>
+    </section>
 
-        <p class="text-xs text-ink-muted mt-6 leading-relaxed">
-          Accès réservé au personnel autorisé. En cas d'oubli d'identifiant, contactez la direction.
+    <!-- Right Sign-In Column -->
+    <main class="lg:col-span-6 xl:col-span-5 flex items-center justify-center p-6 sm:p-10">
+      <div class="w-full max-w-md space-y-6">
+        <div class="flex items-center gap-3 lg:hidden">
+          <img src="{% static 'img/logo-batipro.svg' %}" alt="BâtiPro" class="h-11 w-11 rounded-xl">
+          <div>
+            <div class="font-display text-lg font-bold text-indigo">BâtiPro Négoce</div>
+            <div class="text-xs text-ink-muted">Gestion de dépôt · Lomé, Togo</div>
+          </div>
+        </div>
+
+        <div class="panel overflow-hidden">
+          <div class="p-6 sm:p-8 space-y-6">
+            <div class="space-y-1.5">
+              <h2 class="font-display text-2xl font-bold tracking-tight text-indigo">Connexion à votre poste</h2>
+              <p class="text-xs text-ink-muted">Saisissez vos identifiants pour ouvrir votre espace BâtiPro.</p>
+            </div>
+
+            {% if error %}
+            <div class="rounded-lg border border-[#E6B8B3] bg-[#F9E6E4] px-3.5 py-2.5 text-xs font-medium text-[#821D13]" role="alert">
+              {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="post" class="space-y-4">
+              {% csrf_token %}
+              <div>
+                <label for="username" class="field-label">Identifiant</label>
+                <input id="username" name="username" type="text" required autofocus autocomplete="username" value="{{ username|default:'' }}" class="input-field h-11" placeholder="Ex. caissier">
+              </div>
+              <div>
+                <label for="password" class="field-label">Mot de passe</label>
+                <input id="password" name="password" type="password" required autocomplete="current-password" class="input-field h-11" placeholder="Votre mot de passe">
+              </div>
+              <button type="submit" class="btn-accent w-full h-11 text-sm font-semibold">
+                Se connecter →
+              </button>
+            </form>
+          </div>
+          <div class="weave-thin"></div>
+        </div>
+
+        <p class="text-center text-[11px] text-ink-muted">
+          {{ company.company_name|default:"BâtiPro Négoce SARL" }} · Chaque opération est enregistrée au journal d'audit.
         </p>
       </div>
-
-      <div class="text-xs text-ink-muted text-center lg:text-left">
-        {{ company.company_name|default:"BâtiPro Négoce SARL" }} · Lomé, Togo
-      </div>
-    </div>
+    </main>
   </div>
-
-  <script>
-    function togglePassword() {
-      const input = document.getElementById('password');
-      if (!input) return;
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
-  </script>
 </body>
 </html>

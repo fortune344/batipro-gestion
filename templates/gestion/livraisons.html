@@ -20,7 +20,7 @@
         </div>
         <div class="sm:text-right">
           <div class="text-xs font-medium text-ink-muted">À reverser</div>
-          <div class="mt-1 text-2xl font-semibold tracking-tight text-[#A15C07] tabular-nums">{{ ps.balance_due|fcfa }}</div>
+          <div class="mt-1 text-2xl font-semibold tracking-tight text-[#9A6512] tabular-nums">{{ ps.balance_due|fcfa }}</div>
         </div>
       </div>
       {% if can_settle_partner %}
@@ -76,9 +76,9 @@
           </td>
           <td class="text-xs text-ink-secondary tabular-nums whitespace-nowrap">{{ d.scheduled_date|date:"d/m/Y" }}</td>
           <td class="text-right tabular-nums font-medium whitespace-nowrap">{{ d.fee_billed_to_client|fcfa }}</td>
-          <td class="text-right tabular-nums text-[#A15C07] font-medium whitespace-nowrap">{{ d.partner_commission_amount|fcfa }}</td>
-          <td class="text-right tabular-nums text-[#157347] font-medium whitespace-nowrap">{{ d.company_net_amount|fcfa }}</td>
-          <td class="whitespace-nowrap"><span class="badge {% if d.status == 'DELIVERED' %}badge-success{% elif d.status == 'IN_TRANSIT' %}badge-accent{% else %}badge-warning{% endif %}"><span class="badge-dot {% if d.status == 'DELIVERED' %}bg-[#157347]{% elif d.status == 'IN_TRANSIT' %}bg-accent{% else %}bg-[#A15C07]{% endif %}"></span>{% if d.status == 'DELIVERED' %}Livrée{% elif d.status == 'IN_TRANSIT' %}En cours{% else %}En attente{% endif %}</span></td>
+          <td class="text-right tabular-nums text-[#9A6512] font-medium whitespace-nowrap">{{ d.partner_commission_amount|fcfa }}</td>
+          <td class="text-right tabular-nums text-[#1B6B49] font-medium whitespace-nowrap">{{ d.company_net_amount|fcfa }}</td>
+          <td class="whitespace-nowrap"><span class="badge {% if d.status == 'DELIVERED' %}badge-success{% elif d.status == 'IN_TRANSIT' %}badge-accent{% else %}badge-warning{% endif %}"><span class="badge-dot {% if d.status == 'DELIVERED' %}bg-[#1B6B49]{% elif d.status == 'IN_TRANSIT' %}bg-accent{% else %}bg-[#9A6512]{% endif %}"></span>{% if d.status == 'DELIVERED' %}Livrée{% elif d.status == 'IN_TRANSIT' %}En cours{% else %}En attente{% endif %}</span></td>
           <td class="text-right whitespace-nowrap">
             <div class="inline-flex items-center justify-end gap-1.5">
               {% if d.status != 'DELIVERED' and d.invoice.status != 'CANCELLED' %}
@@ -113,11 +113,11 @@
       </div>
       <div class="grid grid-cols-3 gap-2 rounded-lg border border-line bg-surface-subtle p-2.5 text-xs tabular-nums">
         <div><div class="text-[11px] text-ink-muted">Frais</div><div class="font-semibold text-ink mt-0.5">{{ d.fee_billed_to_client|fcfa }}</div></div>
-        <div><div class="text-[11px] text-ink-muted">Transport</div><div class="font-medium text-[#A15C07] mt-0.5">{{ d.partner_commission_amount|fcfa }}</div></div>
-        <div><div class="text-[11px] text-ink-muted">Marge</div><div class="font-medium text-[#157347] mt-0.5">{{ d.company_net_amount|fcfa }}</div></div>
+        <div><div class="text-[11px] text-ink-muted">Transport</div><div class="font-medium text-[#9A6512] mt-0.5">{{ d.partner_commission_amount|fcfa }}</div></div>
+        <div><div class="text-[11px] text-ink-muted">Marge</div><div class="font-medium text-[#1B6B49] mt-0.5">{{ d.company_net_amount|fcfa }}</div></div>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="badge {% if d.status == 'DELIVERED' %}badge-success{% elif d.status == 'IN_TRANSIT' %}badge-accent{% else %}badge-warning{% endif %}"><span class="badge-dot {% if d.status == 'DELIVERED' %}bg-[#157347]{% elif d.status == 'IN_TRANSIT' %}bg-accent{% else %}bg-[#A15C07]{% endif %}"></span>{% if d.status == 'DELIVERED' %}Livrée{% elif d.status == 'IN_TRANSIT' %}En cours{% else %}En attente{% endif %}</span>
+        <span class="badge {% if d.status == 'DELIVERED' %}badge-success{% elif d.status == 'IN_TRANSIT' %}badge-accent{% else %}badge-warning{% endif %}"><span class="badge-dot {% if d.status == 'DELIVERED' %}bg-[#1B6B49]{% elif d.status == 'IN_TRANSIT' %}bg-accent{% else %}bg-[#9A6512]{% endif %}"></span>{% if d.status == 'DELIVERED' %}Livrée{% elif d.status == 'IN_TRANSIT' %}En cours{% else %}En attente{% endif %}</span>
         <div class="flex items-center gap-1.5">
               {% if d.status != 'DELIVERED' and d.invoice.status != 'CANCELLED' %}
               <form method="post" class="inline-flex">
@@ -205,9 +205,9 @@
       <input type="hidden" name="delivery_id" id="delivery-status-id">
       <fieldset class="space-y-2">
         <legend class="field-label mb-2">Statut de la livraison</legend>
-        <label class="flex items-start gap-3 rounded-lg border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft"><input type="radio" name="status" value="PENDING" required class="mt-0.5 accent-[#B84A24]"><span><span class="block text-sm font-medium text-ink">En attente</span><span class="block text-xs text-ink-muted">La marchandise attend son enlèvement.</span></span></label>
-        <label class="flex items-start gap-3 rounded-lg border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft"><input type="radio" name="status" value="IN_TRANSIT" required class="mt-0.5 accent-[#B84A24]"><span><span class="block text-sm font-medium text-ink">En cours</span><span class="block text-xs text-ink-muted">Le transporteur est en route vers le chantier.</span></span></label>
-        <label class="flex items-start gap-3 rounded-lg border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft"><input type="radio" name="status" value="DELIVERED" required class="mt-0.5 accent-[#B84A24]"><span><span class="block text-sm font-medium text-ink">Livrée</span><span class="block text-xs text-ink-muted">La marchandise a été remise au client.</span></span></label>
+        <label class="flex items-start gap-3 rounded-lg border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft"><input type="radio" name="status" value="PENDING" required class="mt-0.5 accent-[#A63E20]"><span><span class="block text-sm font-medium text-ink">En attente</span><span class="block text-xs text-ink-muted">La marchandise attend son enlèvement.</span></span></label>
+        <label class="flex items-start gap-3 rounded-lg border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft"><input type="radio" name="status" value="IN_TRANSIT" required class="mt-0.5 accent-[#A63E20]"><span><span class="block text-sm font-medium text-ink">En cours</span><span class="block text-xs text-ink-muted">Le transporteur est en route vers le chantier.</span></span></label>
+        <label class="flex items-start gap-3 rounded-lg border border-line p-3 cursor-pointer has-[:checked]:border-accent has-[:checked]:bg-accent-soft"><input type="radio" name="status" value="DELIVERED" required class="mt-0.5 accent-[#A63E20]"><span><span class="block text-sm font-medium text-ink">Livrée</span><span class="block text-xs text-ink-muted">La marchandise a été remise au client.</span></span></label>
       </fieldset>
       <a id="delivery-status-pdf" href="#" target="_blank" class="inline-flex items-center text-xs font-medium text-accent-text hover:underline">Ouvrir le bon de livraison PDF</a>
       <div class="flex justify-end gap-2 pt-1">

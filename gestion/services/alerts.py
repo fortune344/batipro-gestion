@@ -100,48 +100,66 @@ def build_alert_email(product: Product, qty: Decimal, threshold: Decimal, trigge
     )
 
     badge_text = "Rupture de stock" if is_rupture else "Seuil critique atteint"
-    accent_color = "#B42318" if is_rupture else "#B84A24"
-    badge_bg = "#FEF2F2" if is_rupture else "#FDF3EE"
+    accent_color = "#9F2519" if is_rupture else "#A63E20"
+    badge_bg = "#F9E6E4" if is_rupture else "#F6E5DE"
     html_body = f"""<!DOCTYPE html>
 <html lang="fr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
-<body style="margin:0;padding:20px 12px;background:#F8F7F4;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,sans-serif;color:#181715;-webkit-font-smoothing:antialiased;">
-  <div style="max-width:520px;margin:0 auto;background:#FFFFFF;border:1px solid #E7E5E0;border-radius:10px;overflow:hidden;">
-    <div style="height:3px;background:{accent_color};"></div>
-    <div style="background:#161513;color:#FFFFFF;padding:18px 22px;">
-      <div style="font-size:12px;color:#A8A29E;font-weight:500;">{company.company_name}</div>
-      <div style="font-size:16px;font-weight:600;margin-top:4px;letter-spacing:-0.01em;">Alerte réapprovisionnement</div>
+<body style="margin:0;padding:24px 12px;background:#F3ECE1;font-family:-apple-system,BlinkMacSystemFont,'Plus Jakarta Sans','Segoe UI',Roboto,sans-serif;color:#1D1916;-webkit-font-smoothing:antialiased;">
+  <div style="max-width:540px;margin:0 auto;background:#FAF6EF;border:1px solid #DDD0BC;border-radius:12px;overflow:hidden;">
+    <table role="presentation" style="width:100%;border-collapse:collapse;height:5px;table-layout:fixed;">
+      <tr>
+        <td style="background:#16233E;height:5px;padding:0;width:24%;"></td>
+        <td style="background:#A63E20;height:5px;padding:0;width:18%;"></td>
+        <td style="background:#C88A2E;height:5px;padding:0;width:10%;"></td>
+        <td style="background:#16233E;height:5px;padding:0;width:18%;"></td>
+        <td style="background:#E5D9C7;height:5px;padding:0;width:10%;"></td>
+        <td style="background:#A63E20;height:5px;padding:0;width:20%;"></td>
+      </tr>
+    </table>
+    <div style="background:#16233E;color:#FAF6EF;padding:20px 24px;">
+      <table role="presentation" style="width:100%;border-collapse:collapse;">
+        <tr>
+          <td style="width:36px;vertical-align:middle;padding-right:12px;">
+            <div style="width:32px;height:32px;border-radius:6px;background:#0F182D;border:1px solid rgba(255,255,255,0.18);text-align:center;line-height:32px;font-weight:800;font-size:13px;color:#E8C07A;letter-spacing:-0.03em;">BP</div>
+          </td>
+          <td style="vertical-align:middle;">
+            <div style="font-size:11px;color:#C1CDE0;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">{company.company_name}</div>
+            <div style="font-size:17px;font-weight:700;margin-top:2px;letter-spacing:-0.01em;color:#FAF6EF;">Alerte réapprovisionnement</div>
+          </td>
+        </tr>
+      </table>
     </div>
-    <div style="padding:22px;">
-      <div style="display:inline-block;background:{badge_bg};color:{accent_color};font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;margin-bottom:14px;">{badge_text}</div>
-      <p style="margin:0 0 16px 0;font-size:14px;line-height:1.5;color:#57534E;">L'article ci-dessous vient de passer sous son seuil critique en magasin :</p>
-      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <div style="padding:24px;">
+      <div style="display:inline-block;background:{badge_bg};color:{accent_color};font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;margin-bottom:14px;">{badge_text}</div>
+      <p style="margin:0 0 18px 0;font-size:14px;line-height:1.55;color:#4C453E;">L'article ci-dessous vient de passer sous son seuil critique au dépôt :</p>
+      <table style="width:100%;border-collapse:collapse;font-size:13.5px;">
         <tr>
-          <td style="padding:10px 0;color:#78716C;border-bottom:1px solid #E7E5E0;">Article</td>
-          <td style="padding:10px 0;font-weight:600;color:#181715;text-align:right;border-bottom:1px solid #E7E5E0;">{product.name}</td>
+          <td style="padding:10px 0;color:#6B6258;border-bottom:1px solid #DDD0BC;">Article</td>
+          <td style="padding:10px 0;font-weight:700;color:#16233E;text-align:right;border-bottom:1px solid #DDD0BC;">{product.name}</td>
         </tr>
         <tr>
-          <td style="padding:10px 0;color:#78716C;border-bottom:1px solid #E7E5E0;">Référence</td>
-          <td style="padding:10px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#57534E;text-align:right;border-bottom:1px solid #E7E5E0;">{product.sku}</td>
+          <td style="padding:10px 0;color:#6B6258;border-bottom:1px solid #DDD0BC;">Référence</td>
+          <td style="padding:10px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#4C453E;text-align:right;border-bottom:1px solid #DDD0BC;">{product.sku}</td>
         </tr>
         <tr>
-          <td style="padding:10px 0;color:#78716C;border-bottom:1px solid #E7E5E0;">Stock restant</td>
-          <td style="padding:10px 0;font-weight:700;font-size:16px;color:{accent_color};text-align:right;border-bottom:1px solid #E7E5E0;">{qty_str} {product.unit}</td>
+          <td style="padding:10px 0;color:#6B6258;border-bottom:1px solid #DDD0BC;">Stock restant</td>
+          <td style="padding:10px 0;font-weight:800;font-size:17px;color:{accent_color};text-align:right;border-bottom:1px solid #DDD0BC;">{qty_str} {product.unit}</td>
         </tr>
         <tr>
-          <td style="padding:10px 0;color:#78716C;border-bottom:1px solid #E7E5E0;">Seuil d'alerte</td>
-          <td style="padding:10px 0;font-weight:500;color:#181715;text-align:right;border-bottom:1px solid #E7E5E0;">{thresh_str} {product.unit}</td>
+          <td style="padding:10px 0;color:#6B6258;border-bottom:1px solid #DDD0BC;">Seuil d'alerte</td>
+          <td style="padding:10px 0;font-weight:600;color:#16233E;text-align:right;border-bottom:1px solid #DDD0BC;">{thresh_str} {product.unit}</td>
         </tr>
         <tr>
-          <td style="padding:10px 0;color:#78716C;">Constaté le</td>
-          <td style="padding:10px 0;color:#57534E;text-align:right;">{dt_str}</td>
+          <td style="padding:10px 0;color:#6B6258;">Constaté le</td>
+          <td style="padding:10px 0;color:#4C453E;text-align:right;">{dt_str}</td>
         </tr>
       </table>
       <div style="margin-top:22px;">
-        <a href="{product_url}" style="display:block;text-align:center;background:#B84A24;color:#FFFFFF;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600;font-size:13px;">Consulter le stock</a>
+        <a href="{product_url}" style="display:block;text-align:center;background:#A63E20;color:#FAF6EF;text-decoration:none;padding:12px 18px;border-radius:8px;font-weight:700;font-size:13.5px;">Consulter la fiche stock →</a>
       </div>
     </div>
-    <div style="background:#FAF9F6;padding:12px 22px;font-size:11px;color:#78716C;border-top:1px solid #E7E5E0;">
+    <div style="background:#F3ECE1;padding:13px 24px;font-size:11px;color:#6B6258;border-top:1px solid #DDD0BC;">
       {company.company_name} · Notification réservée à la direction et au gestionnaire de stock.
     </div>
   </div>

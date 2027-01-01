@@ -1,11 +1,13 @@
+@import "./fonts.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html {
-    background-color: #F8F7F4;
-    color: #181715;
+    background-color: #F3ECE1;
+    color: #1D1916;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -14,19 +16,33 @@
   }
   body {
     @apply bg-canvas text-ink font-sans text-sm leading-normal;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1, h2, h3 {
+    @apply font-display;
   }
   :focus-visible {
-    outline: 2px solid #B84A24;
+    outline: 2px solid #A63E20;
     outline-offset: 2px;
   }
 }
 
 @layer components {
-  /* Core structural containers */
-  .panel {
-    @apply bg-surface border border-line rounded-xl shadow-card;
+  /* Discreet Éwé / Kente-inspired architectural geometric band */
+  .weave-band {
+    height: 6px;
+    width: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='6' viewBox='0 0 96 6'%3E%3Crect width='24' height='6' fill='%2316233E'/%3E%3Crect x='24' width='16' height='6' fill='%23A63E20'/%3E%3Crect x='40' width='8' height='6' fill='%23C88A2E'/%3E%3Crect x='48' width='16' height='6' fill='%2316233E'/%3E%3Crect x='64' width='8' height='6' fill='%23E5D9C7'/%3E%3Crect x='72' width='16' height='6' fill='%23A63E20'/%3E%3Crect x='88' width='8' height='6' fill='%23C88A2E'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
   }
+  .weave-thin {
+    height: 4px;
+    width: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='4' viewBox='0 0 96 4'%3E%3Crect width='24' height='4' fill='%2316233E'/%3E%3Crect x='24' width='16' height='4' fill='%23A63E20'/%3E%3Crect x='40' width='8' height='4' fill='%23C88A2E'/%3E%3Crect x='48' width='16' height='4' fill='%2316233E'/%3E%3Crect x='64' width='8' height='4' fill='%23E5D9C7'/%3E%3Crect x='72' width='16' height='4' fill='%23A63E20'/%3E%3Crect x='88' width='8' height='4' fill='%23C88A2E'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+  }
+
+  /* Core structural containers */
+  .panel,
   .card {
     @apply bg-surface border border-line rounded-xl shadow-card;
   }
@@ -34,62 +50,62 @@
     @apply flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-line;
   }
   .panel-title {
-    @apply text-sm font-semibold text-ink tracking-tight;
+    @apply font-display text-[15px] font-bold text-indigo tracking-tight;
   }
   .panel-subtitle {
     @apply text-xs text-ink-muted mt-0.5;
   }
 
-  /* Buttons — crisp hierarchy, zero washed-out states */
+  /* Buttons — Latérite primary CTA, Indigo secondary dark, warm sand outline */
   .btn-accent,
   .btn-brand {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white shadow-card hover:bg-accent-hover active:bg-accent-active transition-colors disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed disabled:shadow-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-[#FAF6EF] shadow-card hover:bg-accent-hover active:bg-accent-active transition-colors disabled:bg-[#D5C9B6] disabled:text-[#8E8273] disabled:cursor-not-allowed disabled:shadow-none;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white shadow-card hover:bg-stone-800 active:bg-stone-950 transition-colors disabled:opacity-45 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigo px-4 py-2 text-sm font-semibold text-[#FAF6EF] shadow-card hover:bg-indigo-hover active:bg-indigo-dark transition-colors disabled:opacity-45 disabled:cursor-not-allowed;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:bg-surface-muted active:bg-stone-200/70 transition-colors disabled:opacity-45;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-sm font-medium text-indigo hover:bg-surface-muted active:bg-sand-deep transition-colors disabled:opacity-45;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink transition-colors;
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-indigo transition-colors;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#B42318] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#911B12] active:bg-[#7A160E] transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#9F2519] px-3.5 py-2 text-sm font-semibold text-[#FAF6EF] hover:bg-[#821D13] active:bg-[#6A160E] transition-colors;
   }
 
   /* Inputs */
   .field-label {
-    @apply block text-xs font-medium text-ink-secondary mb-1.5;
+    @apply block text-xs font-semibold text-ink-secondary mb-1.5;
   }
   .input-field {
-    @apply block w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-stone-400 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15;
+    @apply block w-full rounded-lg border border-line-strong bg-[#FFFDF9] px-3 py-2 text-sm text-ink placeholder:text-[#9A8F82] transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15;
   }
 
-  /* Status badges — compact, dot + text, never overflowing */
+  /* Status badges */
   .badge {
-    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap leading-5;
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap leading-5;
   }
   .badge-dot {
     @apply h-1.5 w-1.5 rounded-full shrink-0;
   }
   .badge-success {
-    @apply bg-[#EEF8F2] text-[#157347] ring-1 ring-inset ring-[#157347]/15;
+    @apply bg-[#E9F5EE] text-[#1B6B49] ring-1 ring-inset ring-[#1B6B49]/20;
   }
   .badge-warning {
-    @apply bg-[#FEF7EB] text-[#A15C07] ring-1 ring-inset ring-[#A15C07]/15;
+    @apply bg-[#FBF2E3] text-[#9A6512] ring-1 ring-inset ring-[#C88A2E]/30;
   }
   .badge-danger {
-    @apply bg-[#FEF2F2] text-[#B42318] ring-1 ring-inset ring-[#B42318]/15;
+    @apply bg-[#F9E6E4] text-[#9F2519] ring-1 ring-inset ring-[#9F2519]/20;
   }
   .badge-neutral {
-    @apply bg-surface-muted text-ink-secondary ring-1 ring-inset ring-stone-900/10;
+    @apply bg-surface-muted text-ink-secondary ring-1 ring-inset ring-indigo/10;
   }
   .badge-accent {
-    @apply bg-accent-soft text-accent-text ring-1 ring-inset ring-accent/20;
+    @apply bg-accent-soft text-accent-text ring-1 ring-inset ring-accent/25;
   }
 
-  /* Dense data tables with sticky headers */
+  /* Dense data tables */
   .data-table-wrap {
     @apply overflow-x-auto;
   }
@@ -97,7 +113,7 @@
     @apply w-full border-collapse text-left text-[13px];
   }
   .data-table thead th {
-    @apply sticky top-0 z-10 bg-surface-subtle border-b border-line px-3 sm:px-4 py-2.5 text-[11px] font-medium text-ink-muted tracking-wide whitespace-nowrap;
+    @apply sticky top-0 z-10 bg-sand-tint border-b border-line px-3 sm:px-4 py-2.5 text-[10.5px] font-semibold uppercase tracking-wider text-ink-muted whitespace-nowrap;
   }
   .data-table tbody td {
     @apply border-b border-line/70 px-3 sm:px-4 py-2.5 align-middle text-ink;
@@ -106,7 +122,7 @@
     @apply border-b-0;
   }
   .data-table tbody tr {
-    @apply transition-colors hover:bg-surface-subtle;
+    @apply transition-colors hover:bg-sand-tint/70;
   }
 
   /* Empty state */
@@ -114,15 +130,36 @@
     @apply flex flex-col items-center justify-center text-center py-10 px-6;
   }
   .empty-state-icon {
-    @apply flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-subtle text-ink-muted mb-3;
+    @apply flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-sand-tint text-ink-muted mb-3;
   }
 
-  /* Navigation items */
+  /* Slim Indigo Rail Navigation (desktop) */
+  .rail-item {
+    @apply relative flex flex-col items-center justify-center gap-1 w-[74px] py-2.5 px-1 rounded-lg text-[10px] font-semibold tracking-wide uppercase text-[#A7B3C9] transition-colors hover:bg-white/10 hover:text-[#FAF6EF];
+  }
+  .rail-item-active {
+    @apply bg-white/15 text-[#FAF6EF];
+  }
+  .rail-item-active::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: 8px;
+    bottom: 8px;
+    width: 4px;
+    border-radius: 0 2px 2px 0;
+    background-color: #C88A2E;
+  }
+  .rail-badge {
+    @apply absolute top-1 right-1.5 min-w-[16px] h-4 px-1 rounded-full bg-accent text-[#FAF6EF] text-[9.5px] font-bold flex items-center justify-center leading-none tabular-nums;
+  }
+
+  /* Drawer navigation items (mobile) */
   .nav-item {
-    @apply relative flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-stone-300 transition-colors hover:bg-sidebar-hover hover:text-white;
+    @apply relative flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-[#C5D0E3] transition-colors hover:bg-white/10 hover:text-[#FAF6EF];
   }
   .nav-item-active {
-    @apply bg-sidebar-active text-white;
+    @apply bg-white/15 text-[#FAF6EF];
   }
   .nav-item-active::before {
     content: "";
@@ -130,12 +167,12 @@
     left: 0;
     top: 6px;
     bottom: 6px;
-    width: 2.5px;
+    width: 3px;
     border-radius: 2px;
-    background-color: #C2572A;
+    background-color: #C88A2E;
   }
   .nav-section {
-    @apply px-3 pt-5 pb-1.5 text-[11px] font-medium text-stone-500 tracking-wide;
+    @apply px-3 pt-4 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#7C8EAE];
   }
 
   /* HTMX loading skeleton */
@@ -147,6 +184,6 @@
     display: flex;
   }
   .skeleton-bar {
-    @apply rounded bg-stone-200/80 animate-pulse;
+    @apply rounded bg-sand-deep animate-pulse;
   }
 }

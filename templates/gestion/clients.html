@@ -60,11 +60,11 @@
           {% if c.credit_allowed %}
           <td class="text-right tabular-nums font-medium whitespace-nowrap">{{ c.current_balance|fcfa }}</td>
           <td class="text-right tabular-nums text-ink-secondary whitespace-nowrap">{{ c.credit_limit|fcfa }}</td>
-          <td class="text-right tabular-nums font-semibold text-[#157347] whitespace-nowrap">{{ c.available_credit|fcfa }}</td>
+          <td class="text-right tabular-nums font-semibold text-[#1B6B49] whitespace-nowrap">{{ c.available_credit|fcfa }}</td>
           <td>
             <div class="flex items-center gap-2">
               <div class="flex-1 h-1.5 rounded-full bg-surface-muted overflow-hidden">
-                <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-[#B42318]{% elif c.credit_usage_pct >= 65 %}bg-[#C2572A]{% else %}bg-ink{% endif %}" style="width: {{ c.credit_usage_pct_css }}%"></div>
+                <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-[#9F2519]{% elif c.credit_usage_pct >= 65 %}bg-[#A63E20]{% else %}bg-ink{% endif %}" style="width: {{ c.credit_usage_pct_css }}%"></div>
               </div>
               <span class="text-[11px] font-medium tabular-nums text-ink-muted w-9 text-right">{{ c.credit_usage_pct|floatformat:0 }} %</span>
             </div>
@@ -105,10 +105,10 @@
       <dl class="grid grid-cols-3 gap-2 rounded-lg border border-line bg-surface-subtle p-3 text-xs tabular-nums">
         <div><dt class="text-[11px] text-ink-muted">Encours</dt><dd class="font-semibold text-ink mt-0.5">{{ c.current_balance|fcfa }}</dd></div>
         <div><dt class="text-[11px] text-ink-muted">Plafond</dt><dd class="font-medium text-ink mt-0.5">{{ c.credit_limit|fcfa }}</dd></div>
-        <div class="text-right"><dt class="text-[11px] text-ink-muted">Disponible</dt><dd class="font-semibold text-[#157347] mt-0.5">{{ c.available_credit|fcfa }}</dd></div>
+        <div class="text-right"><dt class="text-[11px] text-ink-muted">Disponible</dt><dd class="font-semibold text-[#1B6B49] mt-0.5">{{ c.available_credit|fcfa }}</dd></div>
         <div class="col-span-3 flex items-center gap-2 pt-1">
           <div class="flex-1 h-1.5 rounded-full bg-surface-muted overflow-hidden">
-            <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-[#B42318]{% elif c.credit_usage_pct >= 65 %}bg-[#C2572A]{% else %}bg-ink{% endif %}" style="width: {{ c.credit_usage_pct_css }}%"></div>
+            <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-[#9F2519]{% elif c.credit_usage_pct >= 65 %}bg-[#A63E20]{% else %}bg-ink{% endif %}" style="width: {{ c.credit_usage_pct_css }}%"></div>
           </div>
           <span class="text-[11px] font-medium text-ink-muted tabular-nums">{{ c.credit_usage_pct|floatformat:0 }} % utilisé</span>
         </div>
@@ -158,7 +158,7 @@
       <div class="flex items-center gap-4">
         <div class="text-right">
           <div class="text-[11px] text-ink-muted">Reste dû</div>
-          <div class="text-sm font-semibold text-[#A15C07] tabular-nums">{{ inv.balance_due|fcfa }}</div>
+          <div class="text-sm font-semibold text-[#9A6512] tabular-nums">{{ inv.balance_due|fcfa }}</div>
         </div>
         <button type="button" class="btn-secondary text-xs py-1.5 px-3" data-open-modal="settle-modal" data-invoice="{{ inv.id }}">Encaisser</button>
       </div>
@@ -322,7 +322,7 @@
         <input type="hidden" name="customer_id" id="settle-cust-id" value="{{ open_credit_invoices.0.customer_id }}">
         <div class="mt-2 rounded-lg border border-line bg-surface-subtle px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2">
           <span id="settle-cust-name" class="font-medium text-ink"></span>
-          <span class="text-ink-muted tabular-nums">Reste dû : <strong id="settle-due-val" class="font-semibold text-[#A15C07]"></strong></span>
+          <span class="text-ink-muted tabular-nums">Reste dû : <strong id="settle-due-val" class="font-semibold text-[#9A6512]"></strong></span>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
