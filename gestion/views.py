@@ -480,12 +480,40 @@ def clients_view(request):
                 raise PermissionDenied("Modification des plafonds de crédit non autorisée.")
             cust = get_object_or_404(Customer, pk=request.POST.get("customer_id"))
             old = {"credit_allowed": cust.credit_allowed, "credit_limit": cust.credit_limit}
-            cust.type = CustomerType.GROS_CLIENT if request.POST.get("type") == CustomerType.GROS_CLIENT else CustomerType.STANDARD
+            identity = {}
+            labels = {"full_name": "Nom", "phone": "Téléphone", "address": "Adresse", "manager_name": "Contact"}
+            for field in labels:
+                if field in request.POST:
+                    value = request.POST.get(field, "").strip()
+                    max_len = Customer._meta.get_field(field).max_length
+                    if (field == "full_name" and not value) or len(value) > max_len:
+                        messages.error(request, f"Vérifiez le champ « {labels[field]} » : {max_len} caractères maximum, et le nom du client est obligatoire.")
+                        return redirect("clients")
+                    if value != getattr(cust, field):
+                        identity[field] = value
+            new_type = CustomerType.GROS_CLIENT if request.POST.get("type") == CustomerType.GROS_CLIENT else CustomerType.STANDARD
+            credit_changed = (
+                cust.type != new_type
+                or cust.credit_allowed != (request.POST.get("credit_allowed") == "on" and new_type == CustomerType.GROS_CLIENT)
+                or cust.credit_limit != Decimal(request.POST.get("credit_limit") or "0")
+            )
+            cust.type = new_type
             cust.credit_allowed = request.POST.get("credit_allowed") == "on" and cust.type == CustomerType.GROS_CLIENT
             cust.credit_limit = Decimal(request.POST.get("credit_limit") or "0")
-            cust.save(update_fields=["type", "credit_allowed", "credit_limit"])
-            log_audit(request.user, "CUSTOMER_CREDIT_LIMIT_UPDATED", "Customer", cust.id, old_values=old, new_values={"credit_allowed": cust.credit_allowed, "credit_limit": cust.credit_limit}, ip_address=get_client_ip(request))
-            messages.success(request, f"Plafond de crédit mis à jour pour {cust.full_name}.")
+            old_identity = {field: getattr(cust, field) for field in identity}
+            for field, value in identity.items():
+                setattr(cust, field, value)
+            from django.db import transaction
+            with transaction.atomic():
+                cust.save(update_fields=["type", "credit_allowed", "credit_limit", *identity.keys()])
+                if identity:
+                    log_audit(request.user, "CUSTOMER_UPDATED", "Customer", cust.id, old_values=old_identity, new_values=identity, ip_address=get_client_ip(request))
+                if credit_changed or "full_name" not in request.POST:
+                    log_audit(request.user, "CUSTOMER_CREDIT_LIMIT_UPDATED", "Customer", cust.id, old_values=old, new_values={"credit_allowed": cust.credit_allowed, "credit_limit": cust.credit_limit}, ip_address=get_client_ip(request))
+            if "full_name" in request.POST:
+                messages.success(request, f"Fiche client « {cust.full_name} » mise à jour.")
+            else:
+                messages.success(request, f"Plafond de crédit mis à jour pour {cust.full_name}.")
             return redirect("clients")
 
         if action == "settle_credit":

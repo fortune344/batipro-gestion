@@ -128,6 +128,7 @@ AUDIT_ACTION_LABELS = {
     "COMPANY_SETTINGS_UPDATED": "Paramètres de l'entreprise modifiés",
     "CUSTOMER_CREATED": "Fiche client créée",
     "CUSTOMER_CREDIT_LIMIT_UPDATED": "Plafond de crédit modifié",
+    "CUSTOMER_UPDATED": "Coordonnées du client modifiées",
     "PRODUCT_CREATED": "Article ajouté au catalogue",
     "PRODUCT_UPDATED": "Article du catalogue modifié",
     "USER_CREATED": "Compte utilisateur créé",
@@ -171,7 +172,7 @@ AUDIT_ENTITY_LABELS = {
 }
 
 AUDIT_KEY_LABELS = {
-    "full_name": "Nom", "type": "Catégorie", "credit_limit": "Plafond", "credit_allowed": "Crédit autorisé",
+    "full_name": "Nom", "phone": "Téléphone", "address": "Adresse", "manager_name": "Contact", "type": "Catégorie", "credit_limit": "Plafond", "credit_allowed": "Crédit autorisé",
     "invoices": "Factures", "customer": "Client", "old_balance": "Ancien encours", "new_balance": "Nouvel encours",
     "status": "Statut", "amount": "Montant", "invoice_number": "Facture", "reason": "Motif", "unit_price": "Prix",
     "alert_threshold": "Seuil", "quantity": "Quantité", "role": "Rôle", "is_active": "Actif", "username": "Identifiant",

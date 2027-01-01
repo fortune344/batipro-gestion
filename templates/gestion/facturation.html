@@ -148,7 +148,7 @@
     {% if recent_invoices %}
     <!-- Desktop / Tablet Dense Table -->
     <div class="hidden sm:block data-table-wrap max-h-[680px] overflow-y-auto">
-      <table class="data-table text-xs [&_th]:!px-2.5 [&_td]:!px-2.5">
+      <table class="data-table text-xs [&_th]:!px-2 [&_td]:!px-2">
         <thead>
           <tr>
             <th>Facture</th>
@@ -176,21 +176,26 @@
               </span>
             </td>
             <td class="text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5 text-xs">
-                <a href="{% url 'pdf_invoice' inv.id %}?format=A4" target="_blank" class="px-1.5 py-0.5 rounded border border-line bg-surface hover:bg-surface-muted text-ink-secondary hover:text-ink font-medium transition-colors" title="Facture PDF A4">A4</a>
-                <a href="{% url 'pdf_invoice' inv.id %}?format=A5" target="_blank" class="px-1.5 py-0.5 rounded border border-line bg-surface hover:bg-surface-muted text-ink-secondary hover:text-ink font-medium transition-colors" title="Facture PDF A5">A5</a>
-                {% if inv.delivery %}
-                <a href="{% url 'pdf_delivery_note' inv.delivery.id %}" target="_blank" class="px-1.5 py-0.5 rounded border border-line bg-surface hover:bg-surface-muted text-ink-secondary hover:text-ink font-medium transition-colors" title="Bon de livraison">BL</a>
-                {% endif %}
-                {% if inv.status == 'PENDING' %}
-                <form method="post" class="inline" onsubmit="return confirm('Annuler cette facture en attente ?')">
-                  {% csrf_token %}
-                  <input type="hidden" name="action" value="cancel_invoice">
-                  <input type="hidden" name="invoice_id" value="{{ inv.id }}">
-                  <input type="hidden" name="reason" value="Annulation demandée avant passage en caisse">
-                  <button type="submit" class="inline-flex items-center justify-center h-6 w-6 rounded text-[#B42318] hover:bg-[#FEF2F2] transition-colors" title="Annuler la facture" aria-label="Annuler la facture"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
-                </form>
-                {% endif %}
+              <div class="inline-block text-left">
+                <button type="button" data-doc-toggle aria-controls="doc-menu-{{ inv.id }}" aria-expanded="false" aria-label="Documents et actions de la facture {{ inv.invoice_number }}" class="btn-secondary inline-flex items-center justify-center gap-1 text-xs !px-2 !py-1">
+                  PDF<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div id="doc-menu-{{ inv.id }}" data-doc-menu hidden class="fixed z-40 w-52 rounded-lg border border-line bg-surface p-1 shadow-elevated whitespace-normal">
+                  <a href="{% url 'pdf_invoice' inv.id %}?format=A4" target="_blank" class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink transition-colors">Facture A4</a>
+                  <a href="{% url 'pdf_invoice' inv.id %}?format=A5" target="_blank" class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink transition-colors">Facture A5</a>
+                  {% if inv.delivery %}
+                  <a href="{% url 'pdf_delivery_note' inv.delivery.id %}" target="_blank" class="flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink transition-colors">Bon de livraison</a>
+                  {% endif %}
+                  {% if inv.status == 'PENDING' %}
+                  <form method="post" class="mt-1 border-t border-line pt-1" onsubmit="return confirm('Annuler cette facture en attente ?')">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="cancel_invoice">
+                    <input type="hidden" name="invoice_id" value="{{ inv.id }}">
+                    <input type="hidden" name="reason" value="Annulation demandée avant passage en caisse">
+                    <button type="submit" class="flex w-full items-center rounded-md px-3 py-2 text-left text-xs font-medium text-[#B42318] hover:bg-[#FEF2F2] transition-colors">Annuler la facture</button>
+                  </form>
+                  {% endif %}
+                </div>
               </div>
             </td>
           </tr>
@@ -273,6 +278,50 @@
 {% endblock %}
 
 {% block extra_scripts %}
+<script>
+(function () {
+  let current = null;
+  function closeDocs(restore) {
+    if (!current) return;
+    const menu = document.getElementById(current.getAttribute('aria-controls'));
+    if (menu) menu.hidden = true;
+    current.setAttribute('aria-expanded', 'false');
+    if (restore) current.focus();
+    current = null;
+  }
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-doc-toggle]');
+    if (btn) {
+      const was = current === btn;
+      closeDocs(false);
+      if (was) return;
+      const menu = document.getElementById(btn.getAttribute('aria-controls'));
+      menu.hidden = false;
+      const r = btn.getBoundingClientRect();
+      const w = menu.offsetWidth, h = menu.offsetHeight;
+      let top = r.bottom + 4;
+      if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+      const left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+      menu.style.top = top + 'px';
+      menu.style.left = left + 'px';
+      btn.setAttribute('aria-expanded', 'true');
+      current = btn;
+      return;
+    }
+    if (current) {
+      const menu = document.getElementById(current.getAttribute('aria-controls'));
+      if (!menu.contains(e.target) || e.target.closest('a')) closeDocs(false);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && current) closeDocs(true);
+  });
+  window.addEventListener('scroll', e => {
+    if (current && !(e.target instanceof Element && e.target.closest('[data-doc-menu]'))) closeDocs(false);
+  }, true);
+  window.addEventListener('resize', () => closeDocs(false));
+})();
+</script>
 <script>
 const PRODUCTS = {{ products_json|safe }};
 const prodMap = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));

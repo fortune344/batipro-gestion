@@ -29,7 +29,7 @@
       <input type="hidden" name="session_id" value="{{ open_session.id }}">
       <div class="flex-1 sm:flex-none">
         <label class="field-label">Espèces comptées (FCFA)</label>
-        <input type="number" name="counted_cash" step="100" min="0" required class="input-field sm:w-44 tabular-nums" placeholder="{{ open_session.expected_cash|floatformat:0 }}">
+        <input type="number" name="counted_cash" step="1" min="0" required class="input-field sm:w-44 tabular-nums" placeholder="{{ open_session.expected_cash|floatformat:0 }}">
       </div>
       <div class="flex-1 sm:flex-none">
         <label class="field-label">Observation</label>

@@ -11,9 +11,14 @@
   </p>
 </div>
 
-<section class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+<div class="max-w-3xl w-full space-y-4">
+<div role="tablist" aria-label="Type de correction" class="flex items-center gap-1 border-b border-line overflow-x-auto">
+  <button type="button" role="tab" id="ovr-tab-credit" aria-controls="ovr-panel-credit" aria-selected="true" data-ovr-tab="credit" class="px-3 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 border-accent text-ink">Annuler une facture</button>
+  <button type="button" role="tab" id="ovr-tab-balance" aria-controls="ovr-panel-balance" aria-selected="false" data-ovr-tab="balance" class="px-3 py-2.5 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-ink-muted hover:text-ink">Régulariser un encours</button>
+</div>
+<section class="grid grid-cols-1 items-start">
   <!-- Credit Note / Cancel Validated Invoice -->
-  <div class="panel overflow-hidden">
+  <div id="ovr-panel-credit" role="tabpanel" aria-labelledby="ovr-tab-credit" class="panel overflow-hidden">
     <div class="panel-header">
       <div>
         <h2 class="panel-title">Annuler une facture validée (avoir)</h2>
@@ -47,12 +52,12 @@
         <label class="field-label text-[#B42318]">Confirmation par votre mot de passe</label>
         <input type="password" name="confirm_password" required autocomplete="current-password" placeholder="Saisissez votre mot de passe" class="input-field">
       </div>
-      <button type="submit" class="btn-danger w-full h-10 text-xs">Valider l'annulation et l'avoir</button>
+      <div class="flex justify-end pt-1"><button type="submit" class="btn-danger h-10 px-4 text-xs">Valider l'annulation et l'avoir</button></div>
     </form>
   </div>
 
   <!-- Adjust Credit Customer Balance -->
-  <div class="panel overflow-hidden">
+  <div id="ovr-panel-balance" role="tabpanel" aria-labelledby="ovr-tab-balance" class="panel overflow-hidden hidden">
     <div class="panel-header">
       <div>
         <h2 class="panel-title">Régulariser un encours client</h2>
@@ -86,10 +91,11 @@
         <label class="field-label text-[#B42318]">Confirmation par votre mot de passe</label>
         <input type="password" name="confirm_password" required autocomplete="current-password" placeholder="Saisissez votre mot de passe" class="input-field">
       </div>
-      <button type="submit" class="btn-danger w-full h-10 text-xs">Appliquer la régularisation</button>
+      <div class="flex justify-end pt-1"><button type="submit" class="btn-danger h-10 px-4 text-xs">Appliquer la régularisation</button></div>
     </form>
   </div>
 </section>
+</div>
 {% endblock %}
 
 {% block extra_scripts %}
@@ -116,6 +122,35 @@
       if (ok) document.getElementById('ovr-customer-balance').textContent = o.dataset.balance;
     }
   }
+  const tabs = Array.from(document.querySelectorAll('[data-ovr-tab]'));
+  function selectTab(name, focus) {
+    tabs.forEach(t => {
+      const active = t.dataset.ovrTab === name;
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+      t.tabIndex = active ? 0 : -1;
+      t.classList.toggle('border-accent', active);
+      t.classList.toggle('text-ink', active);
+      t.classList.toggle('border-transparent', !active);
+      t.classList.toggle('text-ink-muted', !active);
+      document.getElementById('ovr-panel-' + t.dataset.ovrTab).classList.toggle('hidden', !active);
+      if (active && focus) t.focus();
+    });
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => {
+      selectTab(t.dataset.ovrTab, false);
+      history.replaceState(null, '', '#ovr-' + t.dataset.ovrTab);
+    });
+    t.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const next = tabs[(i + 1) % tabs.length];
+        next.click(); next.focus();
+      }
+    });
+  });
+  const initial = '{% if request.POST.operation == "ADJUST_BALANCE" %}balance{% elif request.POST.operation == "CREDIT_NOTE_CANCEL" %}credit{% endif %}';
+  selectTab(initial || (location.hash === '#ovr-balance' ? 'balance' : 'credit'), false);
   document.addEventListener('change', (e) => { if (e.target.id === 'ovr-invoice' || e.target.id === 'ovr-customer') sync(); });
   sync();
 })();

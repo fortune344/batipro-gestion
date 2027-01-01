@@ -80,7 +80,7 @@
               {% if can_manage_credit %}
               <button type="button" class="btn-secondary text-xs py-1.5 px-2.5" data-open-modal="edit-client-modal"
                 data-id="{{ c.id }}" data-name="{{ c.full_name|client_name|tight_name }}" data-type="{{ c.type }}"
-                data-credit="{% if c.credit_allowed %}1{% else %}0{% endif %}" data-limit="{{ c.credit_limit|floatformat:0 }}">Modifier</button>
+                data-full-name="{{ c.full_name }}" data-phone="{{ c.phone }}" data-address="{{ c.address }}" data-manager="{{ c.manager_name }}" data-credit="{% if c.credit_allowed %}1{% else %}0{% endif %}" data-limit="{{ c.credit_limit|floatformat:0 }}">Modifier</button>
               {% endif %}
             </div>
           </td>
@@ -123,7 +123,7 @@
         {% if can_manage_credit %}
         <button type="button" class="btn-secondary text-xs py-1.5 px-3" data-open-modal="edit-client-modal"
           data-id="{{ c.id }}" data-name="{{ c.full_name|client_name|tight_name }}" data-type="{{ c.type }}"
-          data-credit="{% if c.credit_allowed %}1{% else %}0{% endif %}" data-limit="{{ c.credit_limit|floatformat:0 }}">Modifier</button>
+          data-full-name="{{ c.full_name }}" data-phone="{{ c.phone }}" data-address="{{ c.address }}" data-manager="{{ c.manager_name }}" data-credit="{% if c.credit_allowed %}1{% else %}0{% endif %}" data-limit="{{ c.credit_limit|floatformat:0 }}">Modifier</button>
         {% endif %}
       </div>
     </div>
@@ -237,7 +237,7 @@
 {% if can_manage_credit %}
 <!-- Modal: Modifier un client -->
 <div id="edit-client-modal" class="modal-overlay fixed inset-0 z-50 hidden items-end sm:items-center justify-center sm:p-4 bg-stone-950/60" role="dialog" aria-modal="true" aria-labelledby="edit-client-title">
-  <div class="bg-surface border border-line rounded-t-xl sm:rounded-xl max-w-md w-full shadow-elevated overflow-hidden max-h-[92vh] overflow-y-auto">
+  <div class="bg-surface border border-line rounded-t-xl sm:rounded-xl max-w-lg w-full shadow-elevated overflow-hidden max-h-[92vh] overflow-y-auto">
     <div class="panel-header">
       <div>
         <h3 id="edit-client-title" class="panel-title">Modifier la fiche client</h3>
@@ -252,6 +252,24 @@
       <input type="hidden" name="action" value="update_credit">
       <input type="hidden" name="customer_id" id="edit-client-id">
       <div>
+        <label class="field-label" for="edit-client-full-name">Nom du client ou de l'entreprise</label>
+        <input type="text" id="edit-client-full-name" name="full_name" maxlength="160" required class="input-field">
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="field-label" for="edit-client-phone">Téléphone</label>
+          <input type="tel" id="edit-client-phone" name="phone" maxlength="40" class="input-field tabular-nums" placeholder="+228 …">
+        </div>
+        <div>
+          <label class="field-label" for="edit-client-manager">Personne à contacter</label>
+          <input type="text" id="edit-client-manager" name="manager_name" maxlength="120" class="input-field">
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="edit-client-address">Adresse</label>
+        <input type="text" id="edit-client-address" name="address" maxlength="255" class="input-field">
+      </div>
+      <div class="border-t border-line pt-3.5">
         <label class="field-label" for="edit-client-type">Catégorie</label>
         <select id="edit-client-type" name="type" class="input-field text-xs" data-credit-toggle="edit-credit-block">
           <option value="STANDARD">Client comptoir / Standard</option>
@@ -354,6 +372,10 @@
     if (id === 'edit-client-modal' && trigger) {
       document.getElementById('edit-client-id').value = trigger.dataset.id || '';
       document.getElementById('edit-client-name').textContent = trigger.dataset.name || '';
+      document.getElementById('edit-client-full-name').value = trigger.dataset.fullName || '';
+      document.getElementById('edit-client-phone').value = trigger.dataset.phone || '';
+      document.getElementById('edit-client-address').value = trigger.dataset.address || '';
+      document.getElementById('edit-client-manager').value = trigger.dataset.manager || '';
       const t = document.getElementById('edit-client-type');
       t.value = trigger.dataset.type || 'STANDARD';
       document.getElementById('edit-client-credit').checked = trigger.dataset.credit === '1';
