@@ -1,7 +1,7 @@
 {% extends "gestion/base.html" %}
 {% load batipro_tags %}
 {% block title %}Livraisons &amp; Transport{% endblock %}
-{% block page_title %}Livraisons &amp; Transport{% endblock %}
+{% block page_title %}Livraisons{% endblock %}
 
 {% block content %}
 <!-- Partner Summary + Settlement -->
@@ -14,7 +14,7 @@
           <div class="text-xs font-medium text-ink-muted">Transporteur partenaire</div>
           <h2 class="text-base font-semibold text-ink">{{ ps.partner.name }}</h2>
           <div class="text-xs text-ink-secondary tabular-nums">
-            Commission contractuelle : <strong class="font-medium text-ink">{{ ps.partner.default_commission_rate|pct }}</strong>
+            Commission : <strong class="font-medium text-ink">{{ ps.partner.default_commission_rate|pct }}</strong>
             {% if ps.partner.contact_phone %} · {{ ps.partner.contact_phone }}{% endif %}
           </div>
         </div>
@@ -25,9 +25,9 @@
       </div>
       {% if can_settle_partner %}
       <div class="px-5 py-3 bg-surface-subtle border-t border-line flex flex-wrap items-center gap-2">
-        <a href="{% url 'export_commissions' ps.partner.id %}?start={{ month_start_iso }}&end={{ today_iso }}" target="_blank" class="btn-secondary text-xs py-1.5 px-3">État commissions PDF</a>
-        <a href="{% url 'export_commissions' ps.partner.id %}?start={{ month_start_iso }}&end={{ today_iso }}&format=xlsx" class="btn-secondary text-xs py-1.5 px-3">Exporter en Excel</a>
-        <button type="button" data-open-modal="settlement-modal" class="btn-accent text-xs py-1.5 px-3 sm:ml-auto">Enregistrer un reversement</button>
+        <a href="{% url 'export_commissions' ps.partner.id %}?start={{ month_start_iso }}&end={{ today_iso }}" target="_blank" class="btn-secondary text-xs py-1.5 px-3">PDF</a>
+        <a href="{% url 'export_commissions' ps.partner.id %}?start={{ month_start_iso }}&end={{ today_iso }}&format=xlsx" class="btn-secondary text-xs py-1.5 px-3">Excel</a>
+        <button type="button" data-open-modal="settlement-modal" class="btn-accent text-xs py-1.5 px-3 sm:ml-auto">Reverser</button>
       </div>
       {% endif %}
     </div>
@@ -46,8 +46,7 @@
 <section class="panel overflow-hidden">
   <div class="panel-header">
     <div>
-      <h2 class="panel-title">Suivi des livraisons ({{ deliveries|length }})</h2>
-      <p class="panel-subtitle">Ventilation des frais clients, part transporteur et marge nette</p>
+      <h2 class="panel-title">Livraisons ({{ deliveries|length }})</h2>
     </div>
   </div>
 
@@ -87,7 +86,7 @@
                 <input type="hidden" name="action" value="update_status">
                 <input type="hidden" name="delivery_id" value="{{ d.id }}">
                 <input type="hidden" name="status" value="DELIVERED">
-                <button type="submit" class="btn-secondary text-xs py-1.5 px-2.5 whitespace-nowrap">Marquer livrée</button>
+                <button type="submit" class="btn-secondary text-xs py-1.5 px-2.5 whitespace-nowrap">Livrée</button>
               </form>
               {% endif %}
               <button type="button" data-delivery-menu data-id="{{ d.id }}" data-status="{{ d.status }}" data-invoice="{{ d.invoice.invoice_number }}" data-client="{{ d.invoice.customer.full_name|client_name }}" data-pdf="{% url 'pdf_delivery_note' d.id %}" class="btn-secondary h-[30px] w-[30px] !p-0 inline-flex items-center justify-center shrink-0" aria-label="Autres actions pour la livraison {{ d.invoice.invoice_number }}" title="Autres actions"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
@@ -125,7 +124,7 @@
                 <input type="hidden" name="action" value="update_status">
                 <input type="hidden" name="delivery_id" value="{{ d.id }}">
                 <input type="hidden" name="status" value="DELIVERED">
-                <button type="submit" class="btn-secondary text-xs py-1.5 px-2.5 whitespace-nowrap">Marquer livrée</button>
+                <button type="submit" class="btn-secondary text-xs py-1.5 px-2.5 whitespace-nowrap">Livrée</button>
               </form>
               {% endif %}
               <button type="button" data-delivery-menu data-id="{{ d.id }}" data-status="{{ d.status }}" data-invoice="{{ d.invoice.invoice_number }}" data-client="{{ d.invoice.customer.full_name|client_name }}" data-pdf="{% url 'pdf_delivery_note' d.id %}" class="btn-secondary h-[30px] w-[30px] !p-0 inline-flex items-center justify-center shrink-0" aria-label="Autres actions pour la livraison {{ d.invoice.invoice_number }}" title="Autres actions"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
@@ -147,7 +146,7 @@
     <div class="panel-header">
       <div>
         <h2 class="panel-title">Reversement transporteur</h2>
-        <p class="panel-subtitle">Solder les commissions dues sur une période</p>
+        
       </div>
       <button type="button" data-close-modal aria-label="Fermer" class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
@@ -184,7 +183,7 @@
           <input id="settlement-ref" type="text" name="payment_ref" placeholder="Ex. VIR-2027-01" class="input-field text-xs font-mono">
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-1"><button type="button" data-close-modal class="btn-secondary text-xs">Annuler</button><button type="submit" class="btn-accent text-xs h-9 px-4">Enregistrer le reversement</button></div>
+      <div class="flex justify-end gap-2 pt-1"><button type="button" data-close-modal class="btn-secondary text-xs">Annuler</button><button type="submit" class="btn-accent text-xs h-9 px-4">Enregistrer</button></div>
     </form>
   </div>
   </div>
@@ -212,7 +211,7 @@
       <a id="delivery-status-pdf" href="#" target="_blank" class="inline-flex items-center text-xs font-medium text-accent-text hover:underline">Ouvrir le bon de livraison PDF</a>
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" data-close-modal class="btn-secondary text-xs">Annuler</button>
-        <button type="submit" class="btn-accent text-xs h-9 px-4">Enregistrer le statut</button>
+        <button type="submit" class="btn-accent text-xs h-9 px-4">Enregistrer</button>
       </div>
     </form>
   </div>

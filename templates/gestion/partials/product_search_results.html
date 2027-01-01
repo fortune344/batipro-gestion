@@ -1,21 +1,18 @@
 {% load batipro_tags %}
 {% for p in products %}
-<button type="button" onclick="addProductToCart('{{ p.id }}')"
-        {% if p.is_out_of_stock %}disabled{% endif %}
-        class="w-full block px-3.5 py-2.5 text-left hover:bg-surface-muted/70 transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
-  <div class="text-[13px] font-medium text-ink leading-snug">{{ p.name|tight_name }}</div>
-  <div class="mt-1 flex items-center justify-between gap-3">
-    <div class="text-xs text-ink-muted tabular-nums">
-      <span class="font-mono text-[11px]">{{ p.sku }}</span>
-      <span class="mx-1.5 text-line-strong">·</span>
-      <span class="whitespace-nowrap">{{ p.unit_price|fcfa }} / {{ p.unit }}</span>
+<div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
+  <div class="min-w-0">
+    <div class="text-sm font-medium text-ink leading-snug truncate">{{ p.name|tight_name }}</div>
+    <div class="mt-0.5 text-xs text-ink-muted tabular-nums">
+      {{ p.unit_price|fcfa }} / {{ p.unit }} · Stock : <span class="{% if p.is_out_of_stock %}text-[#9F2519] font-semibold{% elif p.is_low_stock %}text-[#8F5C0A] font-semibold{% else %}text-ink-secondary{% endif %}">{{ p.stock_qty|qty }} {{ p.unit }}</span>
     </div>
-    <span class="badge shrink-0 tabular-nums {% if p.is_out_of_stock %}badge-danger{% elif p.is_low_stock %}badge-warning{% else %}badge-success{% endif %}">
-      <span class="badge-dot {% if p.is_out_of_stock %}bg-[#B42318]{% elif p.is_low_stock %}bg-[#A15C07]{% else %}bg-[#157347]{% endif %}"></span>
-      {{ p.stock_qty|qty }} {{ p.unit }}
-    </span>
   </div>
-</button>
+  <button type="button" onclick="addProductToCart('{{ p.id }}')"
+          {% if p.is_out_of_stock %}disabled{% endif %}
+          class="btn-secondary text-xs py-1.5 px-3 shrink-0">
+    {% if p.is_out_of_stock %}Épuisé{% else %}+ Ajouter{% endif %}
+  </button>
+</div>
 {% empty %}
-<div class="px-4 py-6 text-center text-xs text-ink-muted">Aucun article ne correspond à votre recherche.</div>
+<div class="px-4 py-6 text-center text-xs text-ink-muted">Aucun article trouvé.</div>
 {% endfor %}

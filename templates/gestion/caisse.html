@@ -1,7 +1,7 @@
 {% extends "gestion/base.html" %}
 {% load batipro_tags %}
 {% block title %}Caisse &amp; Clôtures{% endblock %}
-{% block page_title %}Caisse &amp; Clôtures{% endblock %}
+{% block page_title %}Caisse{% endblock %}
 
 {% block content %}
 <!-- Cash Session Control Panel -->
@@ -35,7 +35,7 @@
         <label class="field-label">Observation</label>
         <input type="text" name="notes" class="input-field sm:w-44" placeholder="RAS ou motif d'écart">
       </div>
-      <button type="submit" class="btn-danger h-[38px] text-xs whitespace-nowrap">Clôturer la caisse</button>
+      <button type="submit" class="btn-danger h-[38px] text-xs whitespace-nowrap">Clôturer</button>
     </form>
   </div>
   {% else %}
@@ -54,7 +54,7 @@
         <label class="field-label">Fond de caisse (FCFA)</label>
         <input type="number" name="opening_float" value="50000" step="1000" min="0" required class="input-field w-40 tabular-nums">
       </div>
-      <button type="submit" class="btn-accent h-[38px] text-xs whitespace-nowrap">Ouvrir la caisse</button>
+      <button type="submit" class="btn-accent h-[38px] text-xs whitespace-nowrap">Ouvrir</button>
     </form>
   </div>
   {% endif %}
@@ -69,8 +69,8 @@
 <section class="panel overflow-hidden">
   <div class="panel-header">
     <div>
-      <h2 class="panel-title">Factures en attente de règlement ({{ pending_invoices|length }})</h2>
-      <p class="panel-subtitle">Les articles et tarifs sont verrouillés par la facturation.</p>
+      <h2 class="panel-title">À encaisser ({{ pending_invoices|length }})</h2>
+      
     </div>
     <form method="get" class="flex items-center gap-2 w-full sm:w-auto">
       <div class="relative flex-1 sm:w-60">
@@ -112,7 +112,7 @@
           <td class="text-right tabular-nums font-semibold text-ink whitespace-nowrap">{{ inv.total_amount|fcfa }}</td>
           <td class="text-right whitespace-nowrap">
             <a href="{% url 'caisse_invoice_detail' inv.id %}" class="btn-accent text-xs py-1.5 px-3">
-              {% if can_operate %}Encaisser →{% else %}Consulter{% endif %}
+              {% if can_operate %}Encaisser{% else %}Ouvrir{% endif %}
             </a>
           </td>
         </tr>
@@ -141,7 +141,7 @@
       </div>
       {% endif %}
       <a href="{% url 'caisse_invoice_detail' inv.id %}" class="btn-accent w-full h-10 text-sm">
-        {% if can_operate %}Encaisser cette facture →{% else %}Consulter{% endif %}
+        {% if can_operate %}Encaisser{% else %}Ouvrir{% endif %}
       </a>
     </div>
     {% endfor %}
@@ -162,8 +162,8 @@
 <section class="panel overflow-hidden">
   <div class="panel-header">
     <div>
-      <h2 class="panel-title">Virements bancaires à confirmer ({{ pending_bank_transfers|length }})</h2>
-      <p class="panel-subtitle">Validez dès réception des fonds sur le compte de l'entreprise.</p>
+      <h2 class="panel-title">Virements à confirmer ({{ pending_bank_transfers|length }})</h2>
+      
     </div>
   </div>
   <div class="data-table-wrap">
@@ -190,7 +190,7 @@
               {% csrf_token %}
               <input type="hidden" name="action" value="confirm_bank">
               <input type="hidden" name="payment_id" value="{{ p.id }}">
-              <button type="submit" class="btn-secondary text-xs py-1 px-2.5">Confirmer la réception</button>
+              <button type="submit" class="btn-secondary text-xs py-1 px-2.5">Confirmer</button>
             </form>
             {% endif %}
           </td>
@@ -207,7 +207,7 @@
   <!-- Recent Validated -->
   <div class="panel overflow-hidden">
     <div class="panel-header">
-      <h2 class="panel-title">Derniers encaissements</h2>
+      <h2 class="panel-title">Encaissements</h2>
     </div>
     {% if recent_validated %}
     <div class="data-table-wrap overflow-x-auto">
@@ -255,7 +255,7 @@
   <!-- Cash Closings History -->
   <div class="panel overflow-hidden">
     <div class="panel-header">
-      <h2 class="panel-title">Historique des clôtures</h2>
+      <h2 class="panel-title">Clôtures</h2>
     </div>
     {% if sessions %}
     <div class="data-table-wrap overflow-x-auto">

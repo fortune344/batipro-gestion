@@ -1,7 +1,7 @@
 {% extends "gestion/base.html" %}
 {% load batipro_tags %}
 {% block title %}Clients &amp; Crédits{% endblock %}
-{% block page_title %}Clients &amp; Crédits{% endblock %}
+{% block page_title %}Clients{% endblock %}
 
 {% block header_actions %}
 <button type="button" data-open-modal="new-client-modal" class="btn-accent text-xs py-1.5 px-3">
@@ -26,7 +26,7 @@
         <button type="submit" class="btn-secondary text-xs py-1.5 px-3">Rechercher</button>
       </form>
       {% if can_settle and open_credit_invoices %}
-      <button type="button" data-open-modal="settle-modal" class="btn-secondary text-xs py-1.5 px-3">Encaisser un règlement</button>
+      <button type="button" data-open-modal="settle-modal" class="btn-secondary text-xs py-1.5 px-3">Encaisser</button>
       {% endif %}
     </div>
   </div>
@@ -51,7 +51,7 @@
         <tr>
           <td>
             <div class="font-medium text-ink leading-snug">{{ c.full_name|client_name|tight_name }}</div>
-            <span class="badge mt-1 {% if c.type == 'GROS_CLIENT' %}badge-accent{% else %}badge-neutral{% endif %}">{{ c.get_type_display }}</span>
+            <div class="text-xs text-ink-muted mt-0.5">{% if c.type == 'GROS_CLIENT' %}Entreprise{% else %}Comptoir{% endif %}</div>
           </td>
           <td class="text-xs text-ink-secondary leading-relaxed">
             <div class="tabular-nums">{{ c.phone|default:"Téléphone non renseigné" }}</div>
@@ -96,7 +96,7 @@
     <div class="p-4 space-y-3">
       <div>
         <div class="text-sm font-semibold text-ink leading-snug">{{ c.full_name|client_name|tight_name }}</div>
-        <span class="badge mt-1.5 {% if c.type == 'GROS_CLIENT' %}badge-accent{% else %}badge-neutral{% endif %}">{{ c.get_type_display }}</span>
+        <div class="text-xs text-ink-muted mt-0.5">{% if c.type == 'GROS_CLIENT' %}Entreprise{% else %}Comptoir{% endif %}</div>
         <div class="text-xs text-ink-muted leading-relaxed mt-1.5">
           {{ c.phone|default:"Téléphone non renseigné" }} · {{ c.address|default:"Adresse non renseignée" }}{% if c.manager_name %} · {{ c.manager_name }}{% endif %}
         </div>
@@ -144,8 +144,7 @@
 <section class="panel overflow-hidden">
   <div class="panel-header">
     <div>
-      <h2 class="panel-title">Factures à crédit ouvertes ({{ open_credit_invoices|length }})</h2>
-      <p class="panel-subtitle">Règlements partiels en attente de solde</p>
+      <h2 class="panel-title">Crédits ouverts ({{ open_credit_invoices|length }})</h2>
     </div>
   </div>
   <div class="divide-y divide-line">
@@ -174,7 +173,7 @@
     <div class="panel-header">
       <div>
         <h3 id="new-client-title" class="panel-title">Nouveau client</h3>
-        <p class="panel-subtitle">Créer une fiche comptoir ou entreprise</p>
+        
       </div>
       <button type="button" data-close-modal aria-label="Fermer" class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink">
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -228,7 +227,7 @@
       {% endif %}
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" data-close-modal class="btn-secondary text-xs">Annuler</button>
-        <button type="submit" class="btn-accent text-xs h-9 px-4">Enregistrer le client</button>
+        <button type="submit" class="btn-accent text-xs h-9 px-4">Enregistrer</button>
       </div>
     </form>
   </div>
@@ -240,7 +239,7 @@
   <div class="bg-surface border border-line rounded-t-xl sm:rounded-xl max-w-lg w-full shadow-elevated overflow-hidden max-h-[92vh] overflow-y-auto">
     <div class="panel-header">
       <div>
-        <h3 id="edit-client-title" class="panel-title">Modifier la fiche client</h3>
+        <h3 id="edit-client-title" class="panel-title">Modifier le client</h3>
         <p id="edit-client-name" class="panel-subtitle"></p>
       </div>
       <button type="button" data-close-modal aria-label="Fermer" class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink">

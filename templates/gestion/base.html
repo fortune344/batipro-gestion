@@ -65,7 +65,7 @@
           {% if request.user.role_code == "FACTURIER" or request.user.role_code == "ADMIN" or request.user.role_code == "CHEF_ENTREPRISE" %}
           <a href="{% url 'livraisons' %}" class="rail-item {% if request.resolver_match.url_name == 'livraisons' %}rail-item-active{% endif %}">
             <svg class="h-[19px] w-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-            <span>Courses</span>
+            <span>Livraisons</span>
           </a>
           {% endif %}
 
@@ -80,7 +80,7 @@
           {% if request.user.role_code == "CHEF_ENTREPRISE" %}
           <a href="{% url 'audit_logs' %}" class="rail-item {% if request.resolver_match.url_name == 'audit_logs' %}rail-item-active{% endif %}">
             <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-            <span>Audit</span>
+            <span>Journal</span>
           </a>
           <a href="{% url 'system_override' %}" class="rail-item {% if request.resolver_match.url_name == 'system_override' %}rail-item-active{% endif %}">
             <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
@@ -130,27 +130,27 @@
           {% endif %}
           {% if request.user.role_code == "CAISSIER" or request.user.role_code == "ADMIN" or request.user.role_code == "CHEF_ENTREPRISE" %}
           <a href="{% url 'caisse' %}" class="nav-item {% if request.resolver_match.url_name == 'caisse' or request.resolver_match.url_name == 'caisse_pay' %}nav-item-active{% endif %}">
-            <span>Caisse &amp; Clôtures</span>
+            <span>Caisse</span>
             {% if pending_invoices_badge > 0 %}<span class="rounded bg-accent px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">{{ pending_invoices_badge }}</span>{% endif %}
           </a>
           {% endif %}
           {% if request.user.role_code != "GESTIONNAIRE_STOCK" %}
-          <a href="{% url 'clients' %}" class="nav-item {% if request.resolver_match.url_name == 'clients' %}nav-item-active{% endif %}">Clients &amp; Crédits</a>
+          <a href="{% url 'clients' %}" class="nav-item {% if request.resolver_match.url_name == 'clients' %}nav-item-active{% endif %}">Clients</a>
           {% endif %}
           <a href="{% url 'stocks' %}" class="nav-item {% if request.resolver_match.url_name == 'stocks' %}nav-item-active{% endif %}">
-            <span>Stocks &amp; Alertes</span>
+            <span>Stocks</span>
             {% if low_stock_badge > 0 %}<span class="rounded bg-accent px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">{{ low_stock_badge }}</span>{% endif %}
           </a>
           {% if request.user.role_code == "FACTURIER" or request.user.role_code == "ADMIN" or request.user.role_code == "CHEF_ENTREPRISE" %}
-          <a href="{% url 'livraisons' %}" class="nav-item {% if request.resolver_match.url_name == 'livraisons' %}nav-item-active{% endif %}">Livraisons &amp; Transport</a>
+          <a href="{% url 'livraisons' %}" class="nav-item {% if request.resolver_match.url_name == 'livraisons' %}nav-item-active{% endif %}">Livraisons</a>
           {% endif %}
           {% if request.user.role_code == "ADMIN" or request.user.role_code == "CHEF_ENTREPRISE" %}
           <div class="nav-section">Administration</div>
-          <a href="{% url 'parametres' %}" class="nav-item {% if request.resolver_match.url_name == 'parametres' %}nav-item-active{% endif %}">Paramètres &amp; Catalogue</a>
+          <a href="{% url 'parametres' %}" class="nav-item {% if request.resolver_match.url_name == 'parametres' %}nav-item-active{% endif %}">Paramètres</a>
           {% endif %}
           {% if request.user.role_code == "CHEF_ENTREPRISE" %}
           <div class="nav-section">Direction</div>
-          <a href="{% url 'audit_logs' %}" class="nav-item {% if request.resolver_match.url_name == 'audit_logs' %}nav-item-active{% endif %}">Journal d'audit</a>
+          <a href="{% url 'audit_logs' %}" class="nav-item {% if request.resolver_match.url_name == 'audit_logs' %}nav-item-active{% endif %}">Journal</a>
           <a href="{% url 'system_override' %}" class="nav-item {% if request.resolver_match.url_name == 'system_override' %}nav-item-active{% endif %}">Corrections exceptionnelles</a>
           {% endif %}
         </nav>
@@ -177,21 +177,21 @@
           </button>{% endblock %}
           <div class="flex items-baseline gap-2.5 min-w-0">
             <h1 class="font-display text-[17px] lg:text-[20px] font-bold tracking-tight text-indigo truncate">{% block page_title %}BâtiPro Négoce{% endblock %}</h1>
-            <span class="hidden xl:inline text-xs text-ink-muted whitespace-nowrap">Lomé, Togo · {% date_entete_fr %}</span>
+            
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           {% block header_actions %}{% endblock %}
-          <button type="button" data-cmdk-open class="hidden sm:inline-flex items-center gap-2 rounded-lg border border-line bg-surface-subtle px-2.5 py-1.5 text-xs text-ink-secondary hover:bg-surface-muted hover:text-indigo transition-colors" aria-label="Recherche rapide (Ctrl+K)" title="Recherche rapide (Ctrl+K)">
+          <button type="button" data-cmdk-open class="hidden sm:inline-flex btn-secondary h-8 px-2.5 py-0 text-xs" aria-label="Recherche rapide (Ctrl+K)" title="Recherche rapide (Ctrl+K)">
             <svg class="h-3.5 w-3.5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span class="hidden md:inline">Rechercher</span>
             <kbd class="hidden lg:inline-flex items-center rounded border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-muted">Ctrl K</kbd>
           </button>
-          <span id="net-status-pill" class="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-ink-secondary" role="status" aria-live="polite">
-            <span id="net-status-dot" class="h-1.5 w-1.5 rounded-full bg-savannah"></span>
-            <span id="net-status-label">En ligne</span>
+          <span id="net-status-pill" class="hidden items-center gap-1.5 text-xs font-semibold text-[#9F2519]" role="status" aria-live="polite">
+            <span id="net-status-dot" class="h-2 w-2 rounded-full bg-[#9F2519]"></span>
+            <span id="net-status-label">Hors ligne</span>
           </span>
-          <span class="hidden md:inline-flex items-center gap-1.5 rounded-full border border-line bg-sand-tint px-3 py-1 text-xs font-medium text-indigo">
+          <span class="hidden md:inline-flex items-center pl-2 text-xs text-ink-muted select-none">
             {{ request.user.full_name|clean_name }} · {{ request.user.role_code|role_label }}
           </span>
         </div>

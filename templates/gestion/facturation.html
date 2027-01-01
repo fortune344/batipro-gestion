@@ -17,7 +17,7 @@
     <div class="panel-header">
       <div>
         <h2 class="panel-title">Nouvelle facture</h2>
-        <p class="panel-subtitle">Le stock est vérifié en direct et sorti après règlement en caisse.</p>
+        
       </div>
     </div>
 
@@ -43,7 +43,7 @@
         <!-- Instant HTMX Product Search -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="product-search" class="field-label mb-0">Catalogue d'articles</label>
+            <label for="product-search" class="field-label mb-0">Articles</label>
             <div id="search-spinner" class="htmx-indicator items-center gap-1.5 text-xs text-ink-muted">
               <span class="h-2 w-2 rounded-full bg-accent animate-pulse"></span>
               <span>Recherche…</span>
@@ -73,7 +73,7 @@
             <div id="cart-lines" class="divide-y divide-line/70 bg-surface"></div>
           </div>
           <div id="cart-empty" class="rounded-lg border border-dashed border-line-strong bg-surface-subtle px-4 py-6 text-center">
-            <p class="text-xs text-ink-muted">Sélectionnez un article dans le catalogue ci-dessus pour l'ajouter à la facture.</p>
+            <p class="text-xs text-ink-muted">Cliquez sur « + Ajouter » pour remplir la facture.</p>
           </div>
         </div>
 
@@ -81,7 +81,7 @@
         <div class="rounded-lg border border-line bg-surface-subtle p-3.5">
           <label class="flex items-center gap-2.5 cursor-pointer select-none">
             <input type="checkbox" id="enable_delivery" name="enable_delivery" onchange="toggleDelivery(this.checked)" class="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent/30">
-            <span class="text-[13px] font-medium text-ink">Inclure une livraison sur chantier</span>
+            <span class="text-[13px] font-medium text-ink">Ajouter une livraison</span>
           </label>
           <div id="delivery-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3.5 mt-3.5 border-t border-line">
             <div class="sm:col-span-2">
@@ -105,7 +105,7 @@
               <input type="date" name="scheduled_date" value="{{ today_iso }}" class="input-field">
             </div>
             <div class="sm:col-span-2">
-              <label class="field-label">Frais de livraison facturés au client (FCFA)</label>
+              <label class="field-label">Frais de livraison (FCFA)</label>
               <input type="number" step="100" min="0" id="delivery_fee_input" name="delivery_fee" oninput="recalcTotals()" class="input-field tabular-nums" placeholder="25 000">
             </div>
           </div>
@@ -116,21 +116,21 @@
       <div class="border-t border-line bg-surface-subtle px-5 py-4 space-y-4">
         <div class="space-y-1.5 text-[13px]">
           <div class="flex items-center justify-between text-ink-secondary">
-            <span>Sous-total marchandises</span>
+            <span>Articles</span>
             <span id="sum-goods" class="tabular-nums font-medium text-ink">0&nbsp;FCFA</span>
           </div>
           <div class="flex items-center justify-between text-ink-secondary">
-            <span>Frais de livraison</span>
+            <span>Livraison</span>
             <span id="sum-delivery" class="tabular-nums font-medium text-ink">0&nbsp;FCFA</span>
           </div>
           <div class="flex items-baseline justify-between pt-2.5 mt-2 border-t border-line">
-            <span class="text-sm font-semibold text-ink">Net à payer</span>
+            <span class="text-sm font-semibold text-ink">Total</span>
             <span id="sum-total" class="text-xl font-semibold tracking-tight text-ink tabular-nums">0&nbsp;FCFA</span>
           </div>
         </div>
 
         <button type="submit" id="submit-invoice-btn" class="btn-accent w-full h-11 text-sm font-medium" disabled>
-          Émettre la facture
+          Émettre
         </button>
       </div>
     </form>
@@ -140,8 +140,8 @@
   <section class="xl:col-span-7 panel overflow-hidden">
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Factures récentes</h2>
-        <p class="panel-subtitle">{{ recent_invoices|length }} dernière{{ recent_invoices|length|pluralize }} facture{{ recent_invoices|length|pluralize }} émise{{ recent_invoices|length|pluralize }}</p>
+        <h2 class="panel-title">Factures</h2>
+        
       </div>
     </div>
 
@@ -257,7 +257,7 @@
 <div id="new-client-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="client-modal-title">
   <div class="bg-surface border border-line rounded-xl max-w-md w-full shadow-elevated overflow-hidden">
     <div class="panel-header">
-      <h3 id="client-modal-title" class="panel-title">Nouveau client standard</h3>
+      <h3 id="client-modal-title" class="panel-title">Nouveau client</h3>
       <button type="button" onclick="closeClientModal()" aria-label="Fermer" class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink">
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>

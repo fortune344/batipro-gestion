@@ -1,7 +1,7 @@
 {% extends "gestion/base.html" %}
 {% load batipro_tags %}
 {% block title %}Corrections exceptionnelles{% endblock %}
-{% block page_title %}Corrections exceptionnelles{% endblock %}
+{% block page_title %}Corriger{% endblock %}
 
 {% block content %}
 <div class="flex items-start gap-3 rounded-xl border border-[#F3D3C3] bg-accent-soft px-4 py-3.5 text-xs text-ink">
@@ -52,7 +52,7 @@
         <label class="field-label text-[#9F2519]">Confirmation par votre mot de passe</label>
         <input type="password" name="confirm_password" required autocomplete="current-password" placeholder="Saisissez votre mot de passe" class="input-field">
       </div>
-      <div class="flex justify-end pt-1"><button type="submit" class="btn-danger h-10 px-4 text-xs">Valider l'annulation et l'avoir</button></div>
+      <div class="flex justify-end pt-1"><button type="submit" class="btn-danger h-10 px-4 text-xs">Annuler la facture</button></div>
     </form>
   </div>
 
@@ -91,7 +91,7 @@
         <label class="field-label text-[#9F2519]">Confirmation par votre mot de passe</label>
         <input type="password" name="confirm_password" required autocomplete="current-password" placeholder="Saisissez votre mot de passe" class="input-field">
       </div>
-      <div class="flex justify-end pt-1"><button type="submit" class="btn-danger h-10 px-4 text-xs">Appliquer la régularisation</button></div>
+      <div class="flex justify-end pt-1"><button type="submit" class="btn-danger h-10 px-4 text-xs">Enregistrer</button></div>
     </form>
   </div>
 </section>
