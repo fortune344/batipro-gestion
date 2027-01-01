@@ -1,3 +1,4 @@
+import hmac
 from datetime import timedelta
 from django.conf import settings
 from django.http import HttpResponse
@@ -481,12 +482,18 @@ class AuditLogsAPIView(APIView):
 
 
 class InternalProcessAlertsAPIView(APIView):
+    # This endpoint authenticates exclusively with CRON_SECRET, not with user JWTs.
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def _check_secret(self, request):
         auth = request.headers.get("Authorization", "")
-        secret = auth.replace("Bearer ", "").strip() if auth.startswith("Bearer ") else request.query_params.get("secret", "")
-        return secret and secret == settings.CRON_SECRET
+        if auth.startswith("Bearer "):
+            secret = auth[len("Bearer "):].strip()
+        else:
+            secret = request.query_params.get("secret", "")
+        expected = settings.CRON_SECRET or ""
+        return bool(secret and expected) and hmac.compare_digest(secret.encode(), expected.encode())
 
     def get(self, request):
         if not self._check_secret(request):

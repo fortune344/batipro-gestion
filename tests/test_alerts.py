@@ -87,3 +87,19 @@ def test_alert_exponential_backoff_5_retries(users, catalog):
                 now = job.next_retry_at + timedelta(seconds=1)
             else:
                 assert job.status == AlertJobStatus.FAILED
+
+
+@pytest.mark.django_db
+def test_internal_process_alerts_uses_cron_bearer_secret(client, settings):
+    settings.CRON_SECRET = "test-cron-secret"
+    url = "/api/v1/internal/process-alerts"
+    assert client.post(url).status_code == 403
+    assert client.post(url, HTTP_AUTHORIZATION="Bearer wrong-secret").status_code == 403
+    assert client.get(url, HTTP_AUTHORIZATION="Bearer wrong-secret").status_code == 403
+    with patch("gestion.api_views.process_pending_alert_jobs", return_value={"processed": 0}) as process:
+        response = client.post(url, HTTP_AUTHORIZATION="Bearer test-cron-secret")
+        assert response.status_code == 200
+        assert response.json() == {"processed": 0}
+        response = client.get(url, HTTP_AUTHORIZATION="Bearer test-cron-secret")
+        assert response.status_code == 200
+        assert process.call_count == 2

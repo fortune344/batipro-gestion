@@ -19,4 +19,5 @@ jobs:
               -H "Authorization: Bearer $CRON_SECRET"
           else
             echo "APP_URL ou CRON_SECRET non configuré dans les secrets GitHub."
+            exit 1
           fi
