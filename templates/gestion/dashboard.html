@@ -82,16 +82,16 @@
     <span class="text-xs text-ink-muted">Sorties sur 30 jours et vigilance stock</span>
   </div>
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-    {% for item in top_products|slice:":4" %}
+    {% for item in top_products|featured_families %}
     <a href="{% url 'stocks' %}" class="group relative h-36 sm:h-40 rounded-xl overflow-hidden border border-line bg-indigo block">
-      <img src="{% static item.product_name_snapshot|material_photo %}" alt="{{ item.product_name_snapshot }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
+      <img src="{% static item.photo %}" alt="{{ item.family }} — {{ item.name }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
       <div class="absolute inset-0 bg-gradient-to-t from-indigo-dark/90 via-indigo-dark/35 to-indigo-dark/15 p-3.5 flex flex-col justify-between">
         <span class="self-start rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider {% if forloop.first %}bg-[#FAF6EF]/95 text-indigo{% else %}bg-indigo-dark/75 text-[#E8C07A] border border-white/15{% endif %}">
-          {% if forloop.first %}N° 1 des ventes{% else %}Top {{ forloop.counter }} · 30 j{% endif %}
+          {% if forloop.first %}N° 1 des ventes{% else %}{{ item.family }}{% endif %}
         </span>
         <div>
-          <div class="font-display text-sm sm:text-[15px] font-bold text-[#FAF6EF] leading-snug">{{ item.product_name_snapshot|tight_name }}</div>
-          <div class="text-[11.5px] text-[#E5D9C7] tabular-nums mt-0.5">{{ item.total_qty|qty }} {{ item.unit_snapshot }} · {{ item.total_rev|fcfa }}</div>
+          <div class="font-display text-sm sm:text-[15px] font-bold text-[#FAF6EF] leading-snug">{{ item.name|tight_name }}</div>
+          <div class="text-[11.5px] text-[#E5D9C7] tabular-nums mt-0.5">{{ item.total_qty|qty }} {{ item.unit }} · {{ item.total_rev|fcfa }}</div>
         </div>
       </div>
     </a>

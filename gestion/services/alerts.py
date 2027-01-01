@@ -78,7 +78,7 @@ def enqueue_stock_alert(product_id, stock_qty: Decimal, threshold: Decimal) -> A
 
 def build_alert_email(product: Product, qty: Decimal, threshold: Decimal, triggered_at):
     local_dt = timezone.localtime(triggered_at)
-    dt_str = local_dt.strftime("%d/%m/%Y à %H:%M (%Z)")
+    dt_str = local_dt.strftime("%d/%m/%Y à %H:%M") + " (heure de Lomé)"
     qty_str = _format_qty(qty)
     thresh_str = _format_qty(threshold)
     company = CompanySettings.get_solo()
@@ -121,7 +121,7 @@ def build_alert_email(product: Product, qty: Decimal, threshold: Decimal, trigge
       <table role="presentation" style="width:100%;border-collapse:collapse;">
         <tr>
           <td style="width:36px;vertical-align:middle;padding-right:12px;">
-            <div style="width:32px;height:32px;border-radius:6px;background:#0F182D;border:1px solid rgba(255,255,255,0.18);text-align:center;line-height:32px;font-weight:800;font-size:13px;color:#E8C07A;letter-spacing:-0.03em;">BP</div>
+            <table role="presentation" cellpadding="0" cellspacing="0" style="width:36px;height:36px;background:#0F182D;border:1px solid rgba(255,255,255,0.18);border-radius:7px;border-collapse:separate;"><tr><td align="center" valign="middle" style="padding:7px 5px;"><table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:0;"><tr><td style="width:14px;height:6px;background:#FAF6EF;border-radius:1px;font-size:0;line-height:0;">&nbsp;</td><td style="width:2px;font-size:0;line-height:0;">&nbsp;</td><td style="width:8px;height:6px;background:#A63E20;border-radius:1px;font-size:0;line-height:0;">&nbsp;</td></tr><tr><td style="height:2px;font-size:0;line-height:0;">&nbsp;</td></tr><tr><td style="width:8px;height:6px;background:#C88A2E;border-radius:1px;font-size:0;line-height:0;">&nbsp;</td><td style="width:2px;font-size:0;line-height:0;">&nbsp;</td><td style="width:14px;height:6px;background:#FAF6EF;border-radius:1px;font-size:0;line-height:0;">&nbsp;</td></tr><tr><td style="height:2px;font-size:0;line-height:0;">&nbsp;</td></tr><tr><td style="width:14px;height:6px;background:#A63E20;border-radius:1px;font-size:0;line-height:0;">&nbsp;</td><td style="width:2px;font-size:0;line-height:0;">&nbsp;</td><td style="width:8px;height:6px;background:#FAF6EF;border-radius:1px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr></table>
           </td>
           <td style="vertical-align:middle;">
             <div style="font-size:11px;color:#C1CDE0;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;">{company.company_name}</div>

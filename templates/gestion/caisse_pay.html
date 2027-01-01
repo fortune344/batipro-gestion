@@ -3,9 +3,17 @@
 {% block title %}Encaissement {{ invoice.invoice_number }}{% endblock %}
 {% block page_title %}<span class="hidden sm:inline">Terminal Caisse · </span>{{ invoice.invoice_number }}{% endblock %}
 
+{% block header_leading %}<a href="{% url 'caisse' %}" class="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-subtle text-indigo hover:bg-surface-muted" aria-label="Retour à la file d'encaissement" title="Retour à la caisse">
+  <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+</a>{% endblock %}
+
 {% block header_actions %}
-<a href="{% url 'caisse' %}" class="btn-secondary text-xs py-1.5 px-3">← <span class="hidden sm:inline">File d'encaissement</span><span class="sm:hidden">Caisse</span></a>
+<a href="{% url 'caisse' %}" class="btn-secondary text-xs py-1.5 px-3 hidden lg:inline-flex">← File d'encaissement</a>
 {% endblock %}
+
+{% block mobile_tabs %}{% endblock %}
+
+{% block main_class %}flex-1 px-4 lg:px-8 py-5 lg:py-6 pb-32 lg:pb-10 max-w-[1380px] w-full mx-auto space-y-5{% endblock %}
 
 {% block content %}
 {% if error_banner %}
@@ -15,9 +23,19 @@
 {% endif %}
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-  <!-- LEFT: Locked Invoice Detail with Material Thumbnails & Strictly Right-Aligned Amounts -->
-  <section class="lg:col-span-5 panel overflow-hidden">
-    <div class="panel-header bg-sand-tint">
+  <!-- LEFT (desktop) / BOTTOM collapsible (mobile): Locked Invoice Detail with Material Thumbnails & Strictly Right-Aligned Amounts -->
+  <details id="invoice-detail" class="invoice-detail order-2 lg:order-1 lg:col-span-5 panel overflow-hidden group" open>
+    <summary class="lg:hidden flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
+      <span class="flex items-center gap-2.5 min-w-0">
+        <span class="font-display text-sm font-bold text-indigo">Voir le détail</span>
+        <span class="text-xs text-ink-muted tabular-nums">({% if invoice.delivery_fee > 0 %}{{ invoice.items.count|add:1 }}{% else %}{{ invoice.items.count }}{% endif %} ligne{% if invoice.delivery_fee > 0 %}{{ invoice.items.count|add:1|pluralize }}{% else %}{{ invoice.items.count|pluralize }}{% endif %})</span>
+      </span>
+      <span class="flex items-center gap-2 shrink-0">
+        <span class="font-mono text-xs font-semibold text-indigo tabular-nums">{{ invoice.total_amount|fcfa }}</span>
+        <svg class="h-4 w-4 text-indigo transition-transform group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+      </span>
+    </summary>
+    <div class="panel-header bg-sand-tint border-t border-line lg:border-t-0">
       <div>
         <div class="flex items-center gap-2">
           <span class="font-mono text-sm font-semibold text-indigo">{{ invoice.invoice_number }}</span>
@@ -98,10 +116,10 @@
       <a href="{% url 'pdf_delivery_note' invoice.delivery.id %}" target="_blank" class="btn-secondary text-xs py-1.5 px-3">Bon de livraison PDF</a>
       {% endif %}
     </div>
-  </section>
+  </details>
 
-  <!-- RIGHT: Full-Screen Tactile POS Checkout Terminal -->
-  <section class="lg:col-span-7 space-y-5">
+  <!-- RIGHT (desktop) / TOP (mobile): Full-Screen Tactile POS Checkout Terminal -->
+  <section class="order-1 lg:order-2 lg:col-span-7 space-y-5">
     <!-- Hero Amount Stage -->
     <div class="rounded-2xl bg-indigo text-[#FAF6EF] overflow-hidden shadow-card">
       <div class="p-6 sm:p-7 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
@@ -217,10 +235,14 @@
           <span class="text-xs text-ink-secondary leading-relaxed">Autoriser un acompte avec solde à crédit (clients entreprise habilités uniquement).</span>
         </label>
 
-        <button type="submit" id="submit-pay-btn" class="btn-accent w-full h-14 text-base font-display font-bold justify-between px-6 rounded-xl">
-          <span id="submit-pay-label">Valider l'encaissement en espèces</span>
-          <span class="tabular-nums">{{ invoice.total_amount|fcfa }} →</span>
-        </button>
+        <div id="pos-action-bar" class="fixed lg:static bottom-0 inset-x-0 z-40 bg-surface/95 lg:bg-transparent backdrop-blur lg:backdrop-blur-none border-t border-line lg:border-0 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:p-0 shadow-[0_-8px_24px_-16px_rgba(22,35,62,0.35)] lg:shadow-none">
+          <button type="submit" id="submit-pay-btn" class="btn-accent w-full h-14 text-base font-display font-bold justify-center lg:justify-between gap-2 px-6 rounded-xl whitespace-nowrap">
+            <span class="lg:hidden" id="submit-pay-short">Encaisser</span>
+            <span class="hidden lg:inline" id="submit-pay-label">Valider l'encaissement en espèces</span>
+            <span class="lg:hidden" aria-hidden="true">·</span>
+            <span class="tabular-nums"><span id="submit-pay-amount">{{ invoice.total_amount|fcfa }}</span><span class="hidden lg:inline"> →</span></span>
+          </button>
+        </div>
       </form>
       {% endif %}
     {% else %}
@@ -249,12 +271,18 @@
   const refInput = document.getElementById('ref-input');
   const allowCredit = document.getElementById('allow-credit');
   const submitLabel = document.getElementById('submit-pay-label');
+  const submitShort = document.getElementById('submit-pay-short');
+  const submitAmount = document.getElementById('submit-pay-amount');
   const tiles = document.querySelectorAll('.pay-tile');
 
   function fmt(n) {
     return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + '\u00a0FCFA';
   }
   function updateChange() {
+    if (submitAmount && amountPaid) {
+      const v = Number(amountPaid.value || 0);
+      submitAmount.textContent = fmt(methodInput && methodInput.value === 'CREDIT' ? total : (v > 0 ? v : total));
+    }
     if (!cashReceived || !amountPaid || !changeOut) return;
     const rec = Number(cashReceived.value || 0);
     const due = Number(amountPaid.value || total);
@@ -293,11 +321,13 @@
       if (amountPaid) amountPaid.value = '0';
       if (allowCredit) allowCredit.checked = true;
       if (submitLabel) submitLabel.textContent = 'Porter la facture sur le crédit client';
+      if (submitShort) submitShort.textContent = 'Porter au crédit';
     } else {
       if (amountPaid && Number(amountPaid.value || 0) === 0) amountPaid.value = String(total);
       if (m === 'CASH' && submitLabel) submitLabel.textContent = "Valider l'encaissement en espèces";
       if (m === 'MOBILE_MONEY' && submitLabel) submitLabel.textContent = "Valider l'encaissement Mobile Money";
       if (m === 'BANK_TRANSFER' && submitLabel) submitLabel.textContent = "Enregistrer le virement bancaire";
+      if (submitShort) submitShort.textContent = m === 'BANK_TRANSFER' ? 'Enregistrer le virement' : 'Encaisser';
     }
     updateChange();
   }
@@ -326,4 +356,16 @@
   updateChange();
 })();
 </script>
+<script>
+(function () {
+  const d = document.getElementById('invoice-detail');
+  if (!d) return;
+  const mq = window.matchMedia('(min-width: 1024px)');
+  const sync = () => { if (mq.matches) d.open = true; else if (!d.dataset.userToggled) d.open = false; };
+  d.querySelector('summary').addEventListener('click', () => { d.dataset.userToggled = '1'; });
+  sync();
+  mq.addEventListener('change', sync);
+})();
+</script>
 {% endblock %}
+

@@ -242,7 +242,8 @@ def build_invoice_pdf(invoice, page_format: str = "A4") -> bytes:
             fmt_fcfa(item.unit_price_snapshot),
             fmt_fcfa(item.line_total),
         ])
-    t = Table(rows, colWidths=[w * 0.15, w * 0.37, w * 0.14, w * 0.16, w * 0.18])
+    ref_w = 0.21 if page_format.upper() == "A5" else 0.15
+    t = Table(rows, colWidths=[w * ref_w, w * (0.52 - ref_w), w * 0.14, w * 0.16, w * 0.18])
     ts = _table_style()
     ts.add("ALIGN", (2, 0), (-1, -1), "RIGHT")
     ts.add("FONTNAME", (4, 1), (4, -1), "Helvetica-Bold")

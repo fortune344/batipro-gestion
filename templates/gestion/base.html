@@ -167,12 +167,12 @@
       <!-- Top Warm-Sand Architectural Header -->
       <header class="sticky top-[6px] z-20 h-14 bg-surface/95 backdrop-blur border-b border-line px-4 lg:px-8 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <button type="button" onclick="openMobileMenu()" class="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-subtle text-indigo hover:bg-surface-muted" aria-label="Ouvrir le menu">
+          {% block header_leading %}<button type="button" onclick="openMobileMenu()" class="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface-subtle text-indigo hover:bg-surface-muted" aria-label="Ouvrir le menu">
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-          </button>
+          </button>{% endblock %}
           <div class="flex items-baseline gap-2.5 min-w-0">
             <h1 class="font-display text-[17px] lg:text-[20px] font-bold tracking-tight text-indigo truncate">{% block page_title %}BâtiPro Négoce{% endblock %}</h1>
-            <span class="hidden xl:inline text-xs text-ink-muted whitespace-nowrap">Lomé, Togo · {% now "d/m/Y" %}</span>
+            <span class="hidden xl:inline text-xs text-ink-muted whitespace-nowrap">Lomé, Togo · {% date_entete_fr %}</span>
           </div>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
@@ -203,12 +203,12 @@
       {% endif %}
 
       <!-- Page Content -->
-      <main class="{% block main_class %}flex-1 px-4 lg:px-8 py-5 lg:py-6 pb-24 lg:pb-10 max-w-[1380px] w-full mx-auto space-y-5{% endblock %}">
+      <main class="{% block main_class %}flex-1 px-4 lg:px-8 py-5 lg:py-6 pb-28 lg:pb-10 max-w-[1380px] w-full mx-auto space-y-5{% endblock %}">
         {% block content %}{% endblock %}
       </main>
 
       <!-- Mobile Bottom Indigo Tab Bar -->
-      <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-indigo border-t-[3px] border-ochre px-1 py-1.5" aria-label="Navigation rapide">
+      {% block mobile_tabs %}<nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-indigo border-t-[3px] border-ochre px-1 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))]" aria-label="Navigation rapide">
         <div class="grid grid-flow-col auto-cols-fr gap-0.5">
           {% if request.user.role_code == "ADMIN" or request.user.role_code == "CHEF_ENTREPRISE" %}
           <a href="{% url 'dashboard' %}" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[10.5px] font-semibold {% if request.resolver_match.url_name == 'dashboard' %}bg-white/15 text-[#FAF6EF]{% else %}text-[#B4C0D4]{% endif %}">
@@ -241,7 +241,7 @@
             {% if low_stock_badge > 0 %}<span class="absolute top-0.5 right-3 h-2 w-2 rounded-full bg-accent"></span>{% endif %}
           </a>
         </div>
-      </nav>
+      </nav>{% endblock %}
     </div>
   </div>
 

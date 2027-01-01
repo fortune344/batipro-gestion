@@ -245,3 +245,58 @@ def material_photo(name_or_sku):
     if any(k in s for k in ("sable", "gravier", "agr-", "granulat", "parpaing", "par-")):
         return "img/materials/sable-gravier.webp"
     return "img/materials/ciment.webp"
+
+
+FRENCH_DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+FRENCH_MONTHS_LONG = {
+    1: "janvier", 2: "février", 3: "mars", 4: "avril", 5: "mai", 6: "juin",
+    7: "juillet", 8: "août", 9: "septembre", 10: "octobre", 11: "novembre", 12: "décembre",
+}
+
+
+@register.simple_tag
+def date_entete_fr():
+    """Date du jour à Lomé, en toutes lettres : « Vendredi 1er janvier 2027 »."""
+    dt = timezone.localtime(timezone.now(), LOME_TZ)
+    day = "1er" if dt.day == 1 else str(dt.day)
+    return f"{FRENCH_DAYS[dt.weekday()].capitalize()} {day} {FRENCH_MONTHS_LONG[dt.month]} {dt.year}"
+
+
+MATERIAL_FAMILIES = [
+    ("ciment", "Ciment", "img/materials/ciment.webp", ("cim", "ciment")),
+    ("fer", "Fer à béton", "img/materials/fer-beton.webp", ("fer", "acier")),
+    ("tole", "Tôle", "img/materials/tole-alu.webp", ("tol", "tôle", "tole", "bac ")),
+    ("agregats", "Agrégats", "img/materials/sable-gravier.webp", ("agr", "sable", "gravier", "granulat")),
+]
+
+
+def _family_of(sku, name):
+    sku_l = str(sku or "").lower()
+    name_l = str(name or "").lower()
+    for key, label, photo, keys in MATERIAL_FAMILIES:
+        if any(sku_l.startswith(k) for k in keys if len(k) == 3 and k.isascii()) or any(k in name_l for k in keys):
+            return key
+    return None
+
+
+@register.filter
+def featured_families(top_products):
+    """Une carte par famille de matières (ciment, fer, tôle, agrégats) avec sa meilleure vente."""
+    rows = list(top_products or [])
+    cards = []
+    for key, label, photo, _keys in MATERIAL_FAMILIES:
+        members = [r for r in rows if _family_of(r.get("product_sku_snapshot"), r.get("product_name_snapshot")) == key]
+        if not members:
+            continue
+        best = max(members, key=lambda r: r.get("total_rev") or 0)
+        cards.append({
+            "family": label,
+            "photo": photo,
+            "name": best.get("product_name_snapshot"),
+            "unit": best.get("unit_snapshot"),
+            "total_qty": best.get("total_qty"),
+            "total_rev": best.get("total_rev"),
+            "variants": len(members),
+        })
+    cards.sort(key=lambda c: c["total_rev"] or 0, reverse=True)
+    return cards
