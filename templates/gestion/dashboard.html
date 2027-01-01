@@ -100,7 +100,7 @@
           <span class="tabular-nums text-slate-600">{{ c.current_balance|fcfa }} / {{ c.credit_limit|fcfa }}</span>
         </div>
         <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-          <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-red-500{% elif c.credit_usage_pct >= 70 %}bg-amber-500{% else %}bg-indigo-600{% endif %}" style="width: {% if c.credit_usage_pct > 100 %}100{% else %}{{ c.credit_usage_pct }}{% endif %}%"></div>
+          <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-red-500{% elif c.credit_usage_pct >= 70 %}bg-amber-500{% else %}bg-indigo-600{% endif %}" style="width: {% if c.credit_usage_pct > 100 %}100{% else %}{{ c.credit_usage_pct|floatformat:"0" }}{% endif %}%"></div>
         </div>
       </div>
       {% empty %}
