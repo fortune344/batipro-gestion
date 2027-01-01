@@ -1,42 +1,77 @@
 {% extends "gestion/base.html" %}
-{% block title %}Journal d'audit immuable{% endblock %}
-{% block page_title %}Journal d'Audit Immuable (Chef Exclusif){% endblock %}
+{% load batipro_tags %}
+{% block title %}Journal d'audit{% endblock %}
+{% block page_title %}Journal d'audit{% endblock %}
 
 {% block content %}
-<div class="card p-5 space-y-4">
-  <div class="flex flex-wrap items-center justify-between gap-3">
+<section class="panel overflow-hidden">
+  <div class="panel-header">
     <div>
-      <h2 class="text-base font-bold text-slate-900">Historique append-only protégé par trigger PostgreSQL</h2>
-      <p class="text-xs text-slate-500">Aucune ligne ne peut être modifiée ni supprimée, même par l'Administrateur.</p>
+      <h2 class="panel-title">Historique des opérations ({{ logs|length }})</h2>
+      <p class="panel-subtitle">Journal horodaté et inaltérable des actions enregistrées dans l'application</p>
     </div>
-    <form method="get" class="flex flex-wrap gap-2">
-      <input type="search" name="action" value="{{ action_q }}" placeholder="Action, entité..." class="input-field w-44 text-xs">
-      <select name="role" class="input-field w-40 text-xs">
+    <form method="get" class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+      <input type="search" name="action" value="{{ action_q }}" placeholder="Action, entité…" class="input-field py-1.5 text-xs flex-1 sm:w-44">
+      <select name="role" aria-label="Filtrer par rôle" class="input-field py-1.5 text-xs w-full sm:w-44">
         <option value="">Tous les rôles</option>
         {% for code, label in roles %}<option value="{{ code }}" {% if role_q == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
       </select>
-      <button type="submit" class="btn-secondary text-xs">Filtrer</button>
+      <button type="submit" class="btn-secondary text-xs py-1.5 px-3">Filtrer</button>
     </form>
   </div>
 
-  <div class="overflow-x-auto">
-    <table class="w-full text-xs text-left">
-      <thead class="text-slate-500 uppercase border-b border-slate-200">
-        <tr><th class="py-2 pr-3">Date / Heure</th><th class="py-2 pr-3">Utilisateur</th><th class="py-2 pr-3">Rôle</th><th class="py-2 pr-3">Action</th><th class="py-2 pr-3">Entité</th><th class="py-2">Détails</th></tr>
+  {% if logs %}
+  <div class="hidden md:block data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date (Lomé)</th>
+          <th>Utilisateur</th>
+          <th>Rôle</th>
+          <th>Action</th>
+          <th>Objet</th>
+          <th>Détails</th>
+        </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100">
+      <tbody>
         {% for log in logs %}
         <tr>
-          <td class="py-2 pr-3 whitespace-nowrap font-mono text-[11px] text-slate-600">{{ log.created_at|date:"d/m/Y H:i:s" }}</td>
-          <td class="py-2 pr-3 font-semibold text-slate-900">{{ log.user.username|default:"SYSTEM" }}</td>
-          <td class="py-2 pr-3"><span class="badge bg-slate-100 text-slate-700">{{ log.user_role }}</span></td>
-          <td class="py-2 pr-3 font-mono font-semibold text-indigo-700">{{ log.action }}</td>
-          <td class="py-2 pr-3 text-slate-600">{{ log.entity_type }}</td>
-          <td class="py-2 font-mono text-[11px] text-slate-600 max-w-xs truncate">{{ log.new_values|default:"—" }}</td>
+          <td class="whitespace-nowrap font-mono text-xs text-ink-secondary tabular-nums">{{ log.created_at|date_lome:"full" }}</td>
+          <td class="font-medium text-ink whitespace-nowrap">{{ log.user.full_name|clean_name|default:"Système" }}</td>
+          <td class="whitespace-nowrap"><span class="badge badge-neutral">{{ log.user_role }}</span></td>
+          <td class="font-mono text-xs font-medium text-accent-text whitespace-nowrap">{{ log.action }}</td>
+          <td class="text-xs text-ink-secondary whitespace-nowrap">{{ log.entity_type }}</td>
+          <td class="font-mono text-[11px] text-ink-muted max-w-sm break-all leading-relaxed">{{ log.new_values|default:"—" }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
-</div>
+
+  <!-- Mobile List -->
+  <div class="md:hidden divide-y divide-line">
+    {% for log in logs %}
+    <div class="p-4 space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs font-medium text-accent-text">{{ log.action }}</span>
+        <span class="text-[11px] text-ink-muted tabular-nums">{{ log.created_at|date_lome:"short" }}</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-medium text-ink">{{ log.user.full_name|clean_name|default:"Système" }}</span>
+        <span class="badge badge-neutral">{{ log.user_role }}</span>
+        <span class="text-ink-muted">{{ log.entity_type }}</span>
+      </div>
+      {% if log.new_values %}
+      <div class="font-mono text-[11px] text-ink-muted bg-surface-subtle rounded px-2.5 py-1.5 border border-line break-all">{{ log.new_values }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="text-sm font-medium text-ink">Aucune entrée correspondante</div>
+    <p class="text-xs text-ink-muted mt-1">Essayez d'élargir vos filtres de recherche.</p>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

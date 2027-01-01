@@ -1,10 +1,15 @@
 {% extends "gestion/base.html" %}
 {% load batipro_tags %}
 {% block title %}Encaissement {{ invoice.invoice_number }}{% endblock %}
-{% block page_title %}Encaissement · {{ invoice.invoice_number }}{% endblock %}
+{% block mobile_nav_left %}
+<a href="{% url 'caisse' %}" aria-label="Retour à la caisse" class="lg:hidden flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-ink hover:bg-surface-muted transition-colors shrink-0">
+  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+</a>
+{% endblock %}
+{% block page_title %}<span class="hidden sm:inline">Encaissement · </span>{{ invoice.invoice_number }}{% endblock %}
 
 {% block header_actions %}
-<a href="{% url 'caisse' %}" class="btn-secondary text-xs py-1.5 px-3">← Retour caisse</a>
+<a href="{% url 'caisse' %}" class="hidden lg:inline-flex btn-secondary text-xs py-1.5 px-3">← Retour caisse</a>
 {% endblock %}
 
 {% block content %}
@@ -27,7 +32,7 @@
             {{ invoice.status|short_status }}
           </span>
         </div>
-        <p class="panel-subtitle mt-1">{{ invoice.customer.full_name }} · {{ invoice.customer.get_type_display }} · Établie le {{ invoice.created_at|date_lome:"short" }} par {{ invoice.created_by.full_name }}</p>
+        <p class="panel-subtitle mt-1">{{ invoice.customer.full_name }} · {{ invoice.customer.get_type_display }} · Établie le {{ invoice.created_at|date_lome:"short" }} par {{ invoice.created_by.full_name|clean_name }}</p>
       </div>
     </div>
 
@@ -205,7 +210,7 @@
             <span>{{ p.get_method_display }}</span>
             <span class="tabular-nums font-semibold">{{ p.amount|fcfa }}</span>
           </div>
-          <div class="text-ink-muted tabular-nums">{{ p.paid_at|date_lome:"full" }} · {{ p.cashier.full_name }}</div>
+          <div class="text-ink-muted tabular-nums">{{ p.paid_at|date_lome:"full" }} · {{ p.cashier.full_name|clean_name }}</div>
           {% if p.transaction_ref %}
           <div class="font-mono text-[11px] text-ink-secondary">Réf. {{ p.transaction_ref }} ({{ p.get_bank_status_display }})</div>
           {% endif %}

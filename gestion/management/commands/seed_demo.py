@@ -217,12 +217,26 @@ class Command(BaseCommand):
         # 6. Historical invoices over the last 14 days so Direction Dashboard is rich and realistic
         now = timezone.now()
         year = timezone.localtime(now).year
-        seq_num = 0
+        seq_by_year = {}
+        business_hours = [
+            (8, 25), (9, 40), (10, 15), (11, 50),
+            (14, 10), (15, 35), (16, 20), (17, 5),
+            (9, 12), (10, 48),
+        ]
+        hour_idx = 0
 
         def _make_hist_invoice(days_ago, customer, lines, method, paid_ratio=Decimal("1.00"), delivery_fee=Decimal("0.00"), delivery_status=DeliveryStatus.DELIVERED, is_pending=False):
-            nonlocal seq_num
-            seq_num += 1
-            dt = now - timedelta(days=days_ago, hours=2)
+            nonlocal hour_idx
+            hh, mm = business_hours[hour_idx % len(business_hours)]
+            hour_idx += 1
+            local_now = timezone.localtime(now)
+            base_day = (local_now - timedelta(days=days_ago)).replace(hour=hh, minute=mm, second=0, microsecond=0)
+            if base_day > local_now:
+                base_day = (local_now - timedelta(hours=1, minutes=(hour_idx * 7) % 45)).replace(second=0, microsecond=0)
+            dt = base_day
+            inv_year = dt.year
+            seq_by_year[inv_year] = seq_by_year.get(inv_year, 0) + 1
+            seq_num = seq_by_year[inv_year]
             sub = Decimal("0.00")
             built = []
             for sku, q in lines:
@@ -237,7 +251,7 @@ class Command(BaseCommand):
             st = InvoiceStatus.PENDING if is_pending else (InvoiceStatus.PAID if bal == 0 else InvoiceStatus.PARTIAL)
 
             inv = Invoice.objects.create(
-                invoice_number=f"FAC-{year}-{seq_num:05d}",
+                invoice_number=f"FAC-{inv_year}-{seq_num:05d}",
                 customer=customer,
                 created_by=users[RoleCode.FACTURIER],
                 status=st,
@@ -284,7 +298,7 @@ class Command(BaseCommand):
                         method=method,
                         amount=paid,
                         operator_name="TMoney" if method == PaymentMethod.MOBILE_MONEY else "",
-                        transaction_ref=f"TX-{year}-{seq_num:04d}" if method != PaymentMethod.CASH else "",
+                        transaction_ref=f"TX-{inv_year}-{seq_num:04d}" if method != PaymentMethod.CASH else "",
                         bank_status=BankStatus.CONFIRMED,
                         paid_at=dt + timedelta(minutes=12),
                     )
@@ -305,13 +319,14 @@ class Command(BaseCommand):
         _make_hist_invoice(0, c_std, [("CIM-425-50", 20), ("AGR-SABL", 3)], PaymentMethod.CASH, is_pending=True, delivery_fee=Decimal("25000.00"), delivery_status=DeliveryStatus.PENDING)
         _make_hist_invoice(0, c_gros2, [("CIM-425-50", 80), ("FER-HA10", 30)], PaymentMethod.CASH, is_pending=True, delivery_fee=Decimal("30000.00"), delivery_status=DeliveryStatus.PENDING)
 
-        InvoiceSequence.objects.update_or_create(year=year, defaults={"last_number": seq_num})
+        for y, last_n in seq_by_year.items():
+            InvoiceSequence.objects.update_or_create(year=y, defaults={"last_number": last_n})
 
         # Historical closed cash session
         CashSession.objects.create(
             cashier=users[RoleCode.CAISSIER],
-            opened_at=now - timedelta(days=1, hours=8),
-            closed_at=now - timedelta(days=1, hours=1),
+            opened_at=(timezone.localtime(now) - timedelta(days=1)).replace(hour=8, minute=0, second=0, microsecond=0),
+            closed_at=(timezone.localtime(now) - timedelta(days=1)).replace(hour=17, minute=45, second=0, microsecond=0),
             opening_float=Decimal("100000.00"),
             expected_cash=Decimal("271650.00"),
             counted_cash=Decimal("271650.00"),

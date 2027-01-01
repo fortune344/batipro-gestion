@@ -1,10 +1,15 @@
 {% extends "gestion/base.html" %}
-{% block title %}Page introuvable (404){% endblock %}
+{% block title %}Page introuvable{% endblock %}
 {% block page_title %}Page introuvable{% endblock %}
 {% block content %}
-<div class="card p-8 max-w-lg mx-auto text-center space-y-4">
-  <div class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-700 font-bold text-xl">404</div>
-  <h2 class="text-xl font-bold text-slate-900">Ressource introuvable</h2>
-  <a href="{% url 'home' %}" class="btn-primary">Retour à l'accueil</a>
+<div class="panel p-8 sm:p-10 max-w-md mx-auto my-8 text-center space-y-4">
+  <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface-subtle text-ink-secondary font-mono text-sm font-semibold">404</div>
+  <div class="space-y-1.5">
+    <h2 class="text-base font-semibold text-ink">Page introuvable</h2>
+    <p class="text-xs text-ink-muted leading-relaxed">La ressource demandée n'existe pas ou a été déplacée.</p>
+  </div>
+  <div class="pt-2">
+    <a href="{% url 'home' %}" class="btn-primary text-xs">Retour à l'accueil</a>
+  </div>
 </div>
 {% endblock %}

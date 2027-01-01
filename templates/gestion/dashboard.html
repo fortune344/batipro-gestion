@@ -270,7 +270,7 @@
         <tbody>
           {% for tp in top_products %}
           <tr>
-            <td class="font-medium text-ink max-w-[130px] sm:max-w-[200px] truncate" title="{{ tp.product_name_snapshot }}">{{ tp.product_name_snapshot }}</td>
+            <td class="font-medium text-ink leading-snug">{{ tp.product_name_snapshot }}</td>
             <td class="text-right tabular-nums text-ink-secondary whitespace-nowrap">{{ tp.total_qty|qty }} {{ tp.unit_snapshot }}</td>
             <td class="text-right tabular-nums font-medium whitespace-nowrap">{{ tp.total_rev|fcfa }}</td>
           </tr>
@@ -296,7 +296,7 @@
       {% for p in low_stock_products %}
       <div class="px-4 py-3 flex items-center justify-between gap-2.5">
         <div class="min-w-0">
-          <div class="text-[13px] font-medium text-ink truncate" title="{{ p.name }}">{{ p.name }}</div>
+          <div class="text-[13px] font-medium text-ink leading-snug">{{ p.name }}</div>
           <div class="text-xs text-ink-muted tabular-nums">Seuil : {{ p.alert_threshold|qty }} {{ p.unit }}</div>
         </div>
         <span class="badge {% if p.is_out_of_stock %}badge-danger{% else %}badge-warning{% endif %} tabular-nums shrink-0">
@@ -333,7 +333,7 @@
           {% for s in recent_closings %}
           <tr>
             <td>
-              <div class="font-medium text-ink">{{ s.cashier.full_name }}</div>
+              <div class="font-medium text-ink">{{ s.cashier.full_name|clean_name }}</div>
               <div class="text-[11px] text-ink-muted tabular-nums">{{ s.opened_at|date_lome:"short" }} · {{ s.get_status_display }}</div>
             </td>
             <td class="text-right tabular-nums font-medium whitespace-nowrap">{{ s.expected_cash|fcfa }}</td>

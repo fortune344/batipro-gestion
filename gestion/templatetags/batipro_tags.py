@@ -92,3 +92,10 @@ def initials(full_name):
     if len(parts) == 1:
         return parts[0][:2].upper()
     return (parts[0][0] + parts[1][0]).upper()
+
+
+@register.filter
+def clean_name(full_name):
+    """Strip trailing parenthetical role tags like 'Koffi Mensah (Direction)' -> 'Koffi Mensah'."""
+    import re
+    return re.sub(r"\s*\([^)]*\)\s*$", "", str(full_name or "")).strip()

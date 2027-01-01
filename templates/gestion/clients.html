@@ -1,88 +1,129 @@
 {% extends "gestion/base.html" %}
 {% load batipro_tags %}
 {% block title %}Clients &amp; Crédits{% endblock %}
-{% block page_title %}Clients &amp; Suivi des Crédits{% endblock %}
+{% block page_title %}Clients &amp; Crédits{% endblock %}
 
 {% block content %}
-<div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-  <!-- Customer List -->
-  <div class="xl:col-span-8 card p-5 space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <h2 class="text-base font-bold text-slate-900">Portefeuille clients ({{ customers|length }})</h2>
-      <form method="get" class="flex gap-2">
-        <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un client..." class="input-field w-48">
-        <button type="submit" class="btn-secondary">Filtrer</button>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+  <!-- Customer Portfolio -->
+  <section class="xl:col-span-8 panel overflow-hidden">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Portefeuille clients ({{ customers|length }})</h2>
+        <p class="panel-subtitle">Comptes comptoir, entreprises, plafonds et encours de crédit</p>
+      </div>
+      <form method="get" class="flex items-center gap-2 w-full sm:w-auto">
+        <div class="relative flex-1 sm:w-56">
+          <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" name="q" value="{{ q }}" placeholder="Rechercher un client…" class="input-field pl-8 py-1.5 text-xs">
+        </div>
+        <button type="submit" class="btn-secondary text-xs py-1.5 px-3">Filtrer</button>
       </form>
     </div>
 
-    <div class="space-y-3">
+    {% if customers %}
+    <div class="divide-y divide-line">
       {% for c in customers %}
-      <div class="rounded-xl border border-slate-200 p-4 space-y-3">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-bold text-slate-900">{{ c.full_name }}</span>
-              <span class="badge {% if c.type == 'GROS_CLIENT' %}bg-indigo-100 text-indigo-800{% else %}bg-slate-100 text-slate-700{% endif %}">{{ c.get_type_display }}</span>
+      <div class="p-4 sm:p-5 space-y-3.5 hover:bg-surface-subtle/60 transition-colors">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-semibold text-ink leading-snug">{{ c.full_name }}</span>
+              <span class="badge {% if c.type == 'GROS_CLIENT' %}badge-accent{% else %}badge-neutral{% endif %}">
+                {{ c.get_type_display }}
+              </span>
             </div>
-            <div class="text-xs text-slate-500 mt-0.5">{{ c.phone|default:"—" }} · {{ c.address|default:"—" }}{% if c.manager_name %} · Resp. {{ c.manager_name }}{% endif %}</div>
+            <div class="text-xs text-ink-muted leading-relaxed">
+              {{ c.phone|default:"Téléphone non renseigné" }}
+              <span class="mx-1.5 text-line-strong">·</span>
+              {{ c.address|default:"Adresse non renseignée" }}
+              {% if c.manager_name %}
+              <span class="mx-1.5 text-line-strong">·</span>
+              Contact : {{ c.manager_name }}
+              {% endif %}
+            </div>
           </div>
+
           {% if can_settle %}
-          <a href="{% url 'pdf_customer_statement' c.id %}" target="_blank" class="btn-secondary text-xs py-1.5 px-3">Relevé PDF</a>
+          <a href="{% url 'pdf_customer_statement' c.id %}" target="_blank" class="btn-secondary text-xs py-1.5 px-3 shrink-0">
+            Relevé PDF
+          </a>
           {% endif %}
         </div>
 
         {% if c.type == 'GROS_CLIENT' %}
-        <div class="space-y-1.5">
-          <div class="flex justify-between text-xs">
-            <span class="text-slate-600">Encours : <strong class="text-slate-900">{{ c.current_balance|fcfa }}</strong></span>
-            <span class="text-slate-600">Plafond : <strong class="text-slate-900">{{ c.credit_limit|fcfa }}</strong> (Dispo : {{ c.available_credit|fcfa }})</span>
+        <div class="rounded-lg border border-line bg-surface-subtle p-3.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+            <span class="text-ink-secondary">Encours : <strong class="font-semibold text-ink">{{ c.current_balance|fcfa }}</strong></span>
+            <span class="text-ink-secondary">Plafond : <strong class="font-medium text-ink">{{ c.credit_limit|fcfa }}</strong> · Dispo : <strong class="font-semibold text-[#157347]">{{ c.available_credit|fcfa }}</strong></span>
           </div>
-          <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-red-500{% elif c.credit_usage_pct >= 70 %}bg-amber-500{% else %}bg-indigo-600{% endif %}" style="width: {% if c.credit_usage_pct > 100 %}100{% else %}{{ c.credit_usage_pct|floatformat:"0" }}{% endif %}%"></div>
+          <div class="flex items-center gap-2.5">
+            <div class="flex-1 h-1.5 rounded-full bg-surface-muted overflow-hidden">
+              <div class="h-full rounded-full {% if c.credit_usage_pct >= 85 %}bg-[#B42318]{% elif c.credit_usage_pct >= 65 %}bg-[#C2572A]{% else %}bg-ink{% endif %}" style="width: {{ c.credit_usage_pct_css }}%"></div>
+            </div>
+            <span class="text-[11px] font-medium tabular-nums text-ink-muted w-9 text-right">{{ c.credit_usage_pct|floatformat:0 }} %</span>
           </div>
         </div>
         {% endif %}
 
         {% if can_manage_credit %}
-        <form method="post" class="flex flex-wrap items-end gap-2 pt-2 border-t border-slate-100">
+        <form method="post" class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-line/70">
           {% csrf_token %}
           <input type="hidden" name="action" value="update_credit">
           <input type="hidden" name="customer_id" value="{{ c.id }}">
-          <select name="type" class="input-field w-40 text-xs">
+          <select name="type" aria-label="Type de client" class="input-field w-full sm:w-40 text-xs py-1.5">
             <option value="STANDARD" {% if c.type == 'STANDARD' %}selected{% endif %}>Standard</option>
-            <option value="GROS_CLIENT" {% if c.type == 'GROS_CLIENT' %}selected{% endif %}>Gros Client</option>
+            <option value="GROS_CLIENT" {% if c.type == 'GROS_CLIENT' %}selected{% endif %}>Gros client</option>
           </select>
-          <label class="flex items-center gap-1.5 text-xs text-slate-700 px-2 py-2">
-            <input type="checkbox" name="credit_allowed" {% if c.credit_allowed %}checked{% endif %} class="rounded border-slate-300 text-indigo-600"> Crédit autorisé
+          <label class="inline-flex items-center gap-1.5 text-xs text-ink-secondary px-1 py-1 cursor-pointer select-none">
+            <input type="checkbox" name="credit_allowed" {% if c.credit_allowed %}checked{% endif %} class="h-3.5 w-3.5 rounded border-line-strong text-accent focus:ring-accent/30">
+            <span>Crédit autorisé</span>
           </label>
-          <input type="number" name="credit_limit" value="{{ c.credit_limit|floatformat:0 }}" min="0" step="10000" class="input-field w-36 text-xs tabular-nums" placeholder="Plafond FCFA">
-          <button type="submit" class="btn-secondary text-xs py-2">Mettre à jour</button>
+          <input type="number" name="credit_limit" value="{{ c.credit_limit|floatformat:0 }}" min="0" step="10000" aria-label="Plafond de crédit en FCFA" class="input-field w-36 text-xs py-1.5 tabular-nums" placeholder="Plafond FCFA">
+          <button type="submit" class="btn-secondary text-xs py-1.5 px-3 sm:ml-auto">Mettre à jour</button>
         </form>
         {% endif %}
       </div>
       {% endfor %}
     </div>
-  </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      </div>
+      <div class="text-sm font-medium text-ink">Aucun client trouvé</div>
+      <p class="text-xs text-ink-muted mt-1">Créez une fiche client dans le panneau latéral ou modifiez votre filtre.</p>
+    </div>
+    {% endif %}
+  </section>
 
-  <!-- Right Column: Settle Credit + New Customer -->
+  <!-- Right Column: Settle Credit + Create Customer -->
   <div class="xl:col-span-4 space-y-5">
     {% if can_settle and open_credit_invoices %}
-    <div class="card p-5 space-y-3">
-      <h2 class="text-sm font-bold text-slate-900">Encaisser un règlement / acompte crédit</h2>
-      <form method="post" class="space-y-3">
+    <section class="panel overflow-hidden">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Encaisser un règlement crédit</h2>
+          <p class="panel-subtitle">Règlement partiel ou solde d'une facture à crédit</p>
+        </div>
+      </div>
+      <form method="post" class="p-5 space-y-3.5">
         {% csrf_token %}
         <input type="hidden" name="action" value="settle_credit">
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Facture à crédit ouverte</label>
+          <label for="settle-inv" class="field-label">Facture à crédit ouverte</label>
           <select name="invoice_id" id="settle-inv" onchange="syncCustomerFromInv()" required class="input-field text-xs">
             {% for inv in open_credit_invoices %}
-            <option value="{{ inv.id }}" data-cust="{{ inv.customer_id }}">{{ inv.invoice_number }} — {{ inv.customer.full_name }} (Reste : {{ inv.balance_due|fcfa }})</option>
+            <option value="{{ inv.id }}" data-cust="{{ inv.customer_id }}" data-due="{{ inv.balance_due|fcfa }}">{{ inv.invoice_number }} — {{ inv.customer.full_name }}</option>
             {% endfor %}
           </select>
           <input type="hidden" name="customer_id" id="settle-cust-id" value="{{ open_credit_invoices.0.customer_id }}">
+          <div id="settle-due-bar" class="mt-1.5 text-xs text-ink-muted tabular-nums">
+            Reste dû : <strong id="settle-due-val" class="font-semibold text-[#A15C07]">{{ open_credit_invoices.0.balance_due|fcfa }}</strong>
+          </div>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Mode de règlement</label>
+          <label class="field-label">Mode de règlement</label>
           <select name="method" class="input-field text-xs">
             <option value="CASH">Espèces</option>
             <option value="MOBILE_MONEY">Mobile Money</option>
@@ -90,46 +131,78 @@
           </select>
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Montant versé (FCFA)</label>
-          <input type="number" name="amount" min="1" step="100" required class="input-field tabular-nums">
+          <label class="field-label">Montant versé (FCFA)</label>
+          <input type="number" name="amount" min="1" step="100" required class="input-field tabular-nums" placeholder="Ex. 250 000">
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Opérateur (si Mobile Money)</label>
-          <input type="text" name="operator_name" class="input-field" placeholder="TMoney / Flooz">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="field-label">Opérateur (Mobile Money)</label>
+            <input type="text" name="operator_name" class="input-field text-xs" placeholder="TMoney / Flooz">
+          </div>
+          <div>
+            <label class="field-label">Référence transaction</label>
+            <input type="text" name="transaction_ref" class="input-field text-xs font-mono" placeholder="Ex. TM-88412">
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Référence transaction / virement</label>
-          <input type="text" name="transaction_ref" class="input-field">
-        </div>
-        <button type="submit" class="btn-brand w-full text-xs">Enregistrer le recouvrement</button>
+        <button type="submit" class="btn-accent w-full h-10 text-xs">Enregistrer le recouvrement</button>
       </form>
-    </div>
+    </section>
     {% endif %}
 
-    <div class="card p-5 space-y-3">
-      <h2 class="text-sm font-bold text-slate-900">Créer une fiche client</h2>
-      <form method="post" class="space-y-3">
+    <section class="panel overflow-hidden">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Nouveau client</h2>
+          <p class="panel-subtitle">Créer une fiche standard ou entreprise</p>
+        </div>
+      </div>
+      <form method="post" class="p-5 space-y-3.5">
         {% csrf_token %}
         <input type="hidden" name="action" value="create_customer">
-        <div><label class="block text-xs font-medium text-slate-600 mb-1">Raison sociale / Nom</label><input name="full_name" required class="input-field"></div>
-        <div><label class="block text-xs font-medium text-slate-600 mb-1">Téléphone</label><input name="phone" class="input-field"></div>
-        <div><label class="block text-xs font-medium text-slate-600 mb-1">Adresse</label><input name="address" class="input-field"></div>
+        <div>
+          <label class="field-label">Raison sociale ou nom complet</label>
+          <input name="full_name" required class="input-field" placeholder="Ex. Entreprise BTP Lomé SARL">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="field-label">Téléphone</label>
+            <input name="phone" class="input-field" placeholder="+228 90 00 00 00">
+          </div>
+          <div>
+            <label class="field-label">Adresse</label>
+            <input name="address" class="input-field" placeholder="Quartier, Lomé">
+          </div>
+        </div>
         {% if can_manage_credit %}
         <div>
-          <label class="block text-xs font-medium text-slate-600 mb-1">Type de client</label>
-          <select name="type" class="input-field">
+          <label class="field-label">Catégorie</label>
+          <select name="type" class="input-field text-xs">
             <option value="STANDARD">Client standard</option>
             <option value="GROS_CLIENT">Gros client / Entreprise</option>
           </select>
         </div>
-        <div><label class="block text-xs font-medium text-slate-600 mb-1">Responsable / Contact</label><input name="manager_name" class="input-field"></div>
-        <div><label class="block text-xs font-medium text-slate-600 mb-1">NIF / Pièce d'identité</label><input name="id_document_ref" class="input-field"></div>
-        <label class="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" name="credit_allowed" class="rounded"> Autoriser le crédit</label>
-        <div><label class="block text-xs font-medium text-slate-600 mb-1">Plafond de crédit (FCFA)</label><input type="number" name="credit_limit" value="0" min="0" step="50000" class="input-field tabular-nums"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="field-label">Responsable</label>
+            <input name="manager_name" class="input-field text-xs">
+          </div>
+          <div>
+            <label class="field-label">NIF / Pièce d'identité</label>
+            <input name="id_document_ref" class="input-field text-xs font-mono">
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-ink-secondary cursor-pointer select-none pt-1">
+          <input type="checkbox" name="credit_allowed" class="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent/30">
+          <span>Autoriser les achats à crédit</span>
+        </label>
+        <div>
+          <label class="field-label">Plafond de crédit (FCFA)</label>
+          <input type="number" name="credit_limit" value="0" min="0" step="10000" class="input-field tabular-nums">
+        </div>
         {% endif %}
-        <button type="submit" class="btn-primary w-full text-xs">Enregistrer le client</button>
+        <button type="submit" class="btn-primary w-full h-10 text-xs">Enregistrer le client</button>
       </form>
-    </div>
+    </section>
   </div>
 </div>
 {% endblock %}
@@ -138,9 +211,14 @@
 <script>
 function syncCustomerFromInv() {
   const sel = document.getElementById('settle-inv');
-  if (!sel) return;
+  const hid = document.getElementById('settle-cust-id');
+  const due = document.getElementById('settle-due-val');
+  if (!sel || !hid) return;
   const opt = sel.options[sel.selectedIndex];
-  document.getElementById('settle-cust-id').value = opt.getAttribute('data-cust');
+  if (opt) {
+    hid.value = opt.dataset.cust || '';
+    if (due) due.textContent = opt.dataset.due || '';
+  }
 }
 </script>
 {% endblock %}

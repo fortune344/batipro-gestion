@@ -1,11 +1,15 @@
 {% extends "gestion/base.html" %}
-{% block title %}Accès refusé (403){% endblock %}
+{% block title %}Accès refusé{% endblock %}
 {% block page_title %}Accès refusé{% endblock %}
 {% block content %}
-<div class="card p-8 max-w-lg mx-auto text-center space-y-4">
-  <div class="inline-flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-700 font-bold text-xl">403</div>
-  <h2 class="text-xl font-bold text-slate-900">Action non autorisée pour votre profil</h2>
-  <p class="text-sm text-slate-600">{{ detail|default:"Votre rôle utilisateur ne dispose pas des droits requis pour accéder à cette ressource." }}</p>
-  <a href="{% url 'home' %}" class="btn-primary">Retour à mon espace</a>
+<div class="panel p-8 sm:p-10 max-w-md mx-auto my-8 text-center space-y-4">
+  <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#FECACA] bg-[#FEF2F2] text-[#B42318] font-mono text-sm font-semibold">403</div>
+  <div class="space-y-1.5">
+    <h2 class="text-base font-semibold text-ink">Accès non autorisé</h2>
+    <p class="text-xs text-ink-muted leading-relaxed">{{ detail|default:"Votre profil ne dispose pas des droits requis pour consulter cette page." }}</p>
+  </div>
+  <div class="pt-2">
+    <a href="{% url 'home' %}" class="btn-primary text-xs">Retour à mon espace</a>
+  </div>
 </div>
 {% endblock %}
