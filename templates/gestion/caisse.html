@@ -224,7 +224,7 @@
           {% for inv in recent_validated %}
           <tr>
             <td class="max-w-[140px] sm:max-w-[180px]">
-              <a href="{% url 'caisse_invoice_detail' inv.id %}" class="font-mono text-xs font-medium text-ink hover:text-accent transition-colors">{{ inv.invoice_number }}</a>
+              <a href="{% url 'caisse_invoice_detail' inv.id %}" class="font-mono text-xs font-medium text-ink underline underline-offset-4 decoration-line-strong hover:text-indigo transition-colors">{{ inv.invoice_number }}</a>
               <div class="text-xs text-ink-muted leading-snug">{{ inv.customer.full_name|client_name|tight_name }}</div>
             </td>
             <td class="text-right tabular-nums font-medium whitespace-nowrap">

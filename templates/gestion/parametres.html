@@ -9,8 +9,7 @@
   <div class="panel overflow-hidden">
     <div class="panel-header">
       <div>
-        <h2 class="panel-title">Identité de l'entreprise</h2>
-        <p class="panel-subtitle">Coordonnées légales imprimées sur les factures et reçus PDF</p>
+        <h2 class="panel-title">Entreprise</h2>
       </div>
     </div>
     <form method="post" class="p-5 space-y-3.5">
@@ -34,17 +33,17 @@
           <input name="phone" value="{{ company.phone }}" class="input-field">
         </div>
         <div>
-          <label class="field-label">E-mail</label>
+          <label class="field-label">Courriel</label>
           <input name="email" value="{{ company.email }}" class="input-field">
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div>
-          <label class="field-label">NIF</label>
+          <label class="field-label">Numéro fiscal</label>
           <input name="nif" value="{{ company.nif }}" class="input-field font-mono text-xs">
         </div>
         <div>
-          <label class="field-label">RCCM</label>
+          <label class="field-label">Registre du commerce</label>
           <input name="rccm" value="{{ company.rccm }}" class="input-field font-mono text-xs">
         </div>
         <div>
@@ -103,8 +102,7 @@
 <section class="panel overflow-hidden">
   <div class="panel-header">
     <div>
-      <h2 class="panel-title">Catalogue, tarifs unitaires &amp; seuils d'alerte ({{ products|length }})</h2>
-      <p class="panel-subtitle">Tarifs unitaires et seuils critiques du catalogue</p>
+      <h2 class="panel-title">Catalogue ({{ products|length }})</h2>
     </div>
     <button type="button" data-open-modal="product-modal" class="btn-secondary text-xs py-1.5 px-3 shrink-0">Nouvel article</button>
   </div>
@@ -172,7 +170,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div><label class="field-label">Identifiant</label><input name="username" required placeholder="Identifiant" class="input-field text-xs"></div>
         <div><label class="field-label">Nom complet</label><input name="full_name" required placeholder="Nom complet" class="input-field text-xs"></div>
-        <div><label class="field-label">E-mail</label><input name="email" type="email" placeholder="E-mail (requis direction / stock)" class="input-field text-xs"></div>
+        <div><label class="field-label">Courriel</label><input name="email" type="email" placeholder="E-mail (requis direction / stock)" class="input-field text-xs"></div>
         <div><label class="field-label">Rôle</label><select name="role_code" class="input-field text-xs">
           {% for r in roles %}<option value="{{ r.code }}">{{ r.label }}</option>{% endfor %}
         </select>

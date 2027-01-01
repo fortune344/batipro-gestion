@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 from django import template
@@ -172,47 +173,246 @@ AUDIT_ENTITY_LABELS = {
 }
 
 AUDIT_KEY_LABELS = {
-    "full_name": "Nom", "phone": "Téléphone", "address": "Adresse", "manager_name": "Contact", "type": "Catégorie", "credit_limit": "Plafond", "credit_allowed": "Crédit autorisé",
-    "invoices": "Factures", "customer": "Client", "old_balance": "Ancien encours", "new_balance": "Nouvel encours",
-    "status": "Statut", "amount": "Montant", "invoice_number": "Facture", "reason": "Motif", "unit_price": "Prix",
-    "alert_threshold": "Seuil", "quantity": "Quantité", "role": "Rôle", "is_active": "Actif", "username": "Identifiant",
-    "restock": "Remise en stock", "balance_due": "Reste dû", "paid_amount": "Réglé", "method": "Mode",
+    # Toutes les clés actuellement écrites par les services et les vues
+    "invoices": "Factures",
+    "opening_float": "Fond de caisse",
+    "expected_cash": "Espèces attendues",
+    "counted_cash": "Espèces comptées",
+    "variance": "Écart",
+    "invoice_number": "Facture",
+    "status": "Statut",
+    "method": "Mode de paiement",
+    "payment_method": "Mode de paiement",
+    "paid_amount": "Réglé",
+    "balance_due": "Reste dû",
+    "customer_balance": "Crédit du client",
+    "settlement_amount": "Montant réglé",
+    "new_balance_due": "Nouveau reste dû",
+    "bank_status": "État du virement",
+    "transaction_ref": "Référence du paiement",
+    "sku": "Référence article",
+    "stock_qty": "Stock",
+    "qty_added": "Quantité ajoutée",
+    "supplier": "Fournisseur",
+    "bl_ref": "Bon de livraison",
+    "qty_delta": "Variation du stock",
+    "reason": "Motif",
+    "customer": "Client",
+    "subtotal_goods": "Montant des articles",
+    "delivery_fee": "Frais de livraison",
+    "total_amount": "Total",
+    "has_delivery": "Livraison",
+    "restocked": "Remise en stock",
+    "restock": "Remise en stock",
+    "current_balance": "Crédit du client",
+    "partner": "Transporteur",
+    "total_amount_paid": "Total reversé",
+    "deliveries_count": "Nombre de livraisons",
+    "payment_ref": "Référence du paiement",
+    "full_name": "Nom",
+    "type": "Catégorie",
+    "credit_limit": "Plafond de crédit",
+    "company_name": "Entreprise",
+    "cooldown": "Délai entre alertes",
+    "alert_cooldown_hours": "Délai entre alertes",
+    "unit_price": "Prix unitaire",
+    "alert_threshold": "Seuil d'alerte",
+    "is_active": "Compte ou fiche actif",
+    "username": "Identifiant",
+    "role": "Rôle",
+    "phone": "Téléphone",
+    "address": "Adresse",
+    "manager_name": "Contact",
+    "credit_allowed": "Crédit autorisé",
+    # Champs historiques possibles
+    "old_balance": "Ancien crédit",
+    "new_balance": "Nouveau crédit",
+    "amount": "Montant",
+    "quantity": "Quantité",
+    "name": "Nom", "category": "Catégorie", "unit": "Unité",
+    "description": "Description", "email": "Courriel", "tagline": "Activité",
+    "nif": "Numéro fiscal", "rccm": "Registre du commerce",
+    "logo_url": "Logo", "pdf_footer": "Pied de page", "currency_symbol": "Monnaie",
+    "id": "Référence", "created_at": "Créé le", "updated_at": "Modifié le",
+    "id_document_ref": "Pièce d'identité", "product": "Article",
+    "product_id": "Article", "customer_id": "Client", "invoice_id": "Facture",
+    "user": "Utilisateur", "user_id": "Utilisateur", "invoice": "Facture",
+    "qty_before": "Stock avant", "qty_after": "Stock après",
+    "reference_id": "Référence", "supplier_name": "Fournisseur",
+    "created_by": "Créé par", "is_credit_settled": "Crédit soldé",
+    "cancel_reason": "Motif d'annulation", "cancelled_by": "Annulé par",
+    "cancelled_at": "Annulé le", "validated_at": "Validé le",
+    "product_name_snapshot": "Article", "product_sku_snapshot": "Référence article",
+    "unit_snapshot": "Unité", "unit_price_snapshot": "Prix unitaire",
+    "line_total": "Total de la ligne", "cashier": "Caissier",
+    "opened_at": "Ouverte le", "closed_at": "Clôturée le", "notes": "Observations",
+    "cash_session": "Caisse", "cash_tendered": "Montant remis",
+    "change_given": "Monnaie rendue", "operator_name": "Opérateur",
+    "paid_at": "Payé le", "contact_phone": "Téléphone du contact",
+    "default_commission_rate": "Part du transporteur",
+    "period_start": "Début de période", "period_end": "Fin de période",
+    "recorded_by": "Enregistré par", "delivery_address": "Adresse de livraison",
+    "site_contact": "Contact sur le chantier", "scheduled_date": "Date prévue",
+    "fee_billed_to_client": "Frais de livraison", "partner_rate_snapshot": "Part du transporteur",
+    "partner_commission_amount": "Montant du transporteur",
+    "company_net_amount": "Gain sur la livraison", "settlement": "Reversement",
+    "delivered_at": "Livrée le", "role_code": "Rôle", "user_role": "Rôle",
+    "label": "Libellé", "code": "Code",
 }
+
+AUDIT_VALUE_LABELS = {
+    "CASH": "Espèces",
+    "MOBILE_MONEY": "Mobile Money",
+    "BANK_TRANSFER": "Virement bancaire",
+    "BANK_TRANSFER_PENDING": "Virement en attente",
+    "BANK_TRANSFER_CONFIRMED": "Virement confirmé",
+    "CREDIT": "Crédit",
+    "CREDIT_SETTLEMENT": "Règlement de crédit",
+    "PENDING": "En attente",
+    "PARTIAL": "Crédit partiel",
+    "PAID": "Payée",
+    "CANCELLED": "Annulée",
+    "CANCELED": "Annulée",
+    "OPEN": "Ouverte",
+    "CLOSED": "Clôturée",
+    "CONFIRMED": "Confirmé",
+    "IN_TRANSIT": "En cours",
+    "DELIVERED": "Livrée",
+    "STANDARD": "Client comptoir",
+    "GROS_CLIENT": "Entreprise",
+    "IN_SUPPLIER": "Entrée fournisseur",
+    "OUT_SALE": "Sortie vente",
+    "ADJUSTMENT": "Ajustement d'inventaire",
+    "RETURN": "Retour",
+    "SENT": "Envoyé",
+    "FAILED": "Échec",
+    "PROCESSING": "En cours",
+    "DONE": "Terminé",
+    "TRUE": "Oui",
+    "FALSE": "Non",
+    "NONE": "—",
+    "NULL": "—",
+    **AUDIT_ROLE_LABELS,
+}
+
+AUDIT_MONEY_KEYS = {
+    "opening_float", "expected_cash", "counted_cash", "variance", "paid_amount",
+    "balance_due", "customer_balance", "settlement_amount", "new_balance_due",
+    "subtotal_goods", "delivery_fee", "total_amount", "current_balance",
+    "total_amount_paid", "credit_limit", "unit_price", "old_balance", "new_balance",
+    "amount", "unit_price_snapshot", "line_total", "cash_tendered", "change_given",
+    "fee_billed_to_client", "partner_commission_amount", "company_net_amount",
+}
+AUDIT_QTY_KEYS = {
+    "stock_qty", "qty_added", "qty_delta", "quantity", "alert_threshold",
+    "qty_before", "qty_after",
+}
+AUDIT_FREE_TEXT_KEYS = {
+    "customer", "full_name", "name", "username", "phone", "address", "manager_name",
+    "reason", "cancel_reason", "supplier", "supplier_name", "partner", "company_name",
+    "notes", "description", "email", "tagline", "pdf_footer", "operator_name",
+    "delivery_address", "site_contact", "product_name_snapshot", "label",
+    "sku", "product_sku_snapshot", "invoice_number", "transaction_ref", "payment_ref",
+    "bl_ref", "reference_id", "id_document_ref", "nif", "rccm",
+}
+AUDIT_UUID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+
+def _audit_key(k):
+    return re.sub(r"[\s-]+", "_", str(k).strip()).lower()
+
+
+def _audit_label(k):
+    key = _audit_key(k)
+    if key == "is_active":
+        return "Actif"
+    return AUDIT_KEY_LABELS.get(key, "Autre information")
 
 
 @register.filter
 def audit_action(code):
     code = str(code or "")
-    return AUDIT_ACTION_LABELS.get(code, code.replace("_", " ").capitalize())
+    return AUDIT_ACTION_LABELS.get(code, "Autre opération" if code else "—")
 
 
 @register.filter
 def audit_role(code):
     code = str(code or "")
-    return AUDIT_ROLE_LABELS.get(code, code.replace("_", " ").capitalize() if code else "—")
+    return AUDIT_ROLE_LABELS.get(code, "Autre rôle" if code else "—")
 
 
 @register.filter
 def audit_entity(code):
     code = str(code or "")
-    return AUDIT_ENTITY_LABELS.get(code, code or "—")
+    extra = {
+        "TransportPartner": "Transporteur", "DeliveryPartner": "Transporteur",
+        "Role": "Rôle", "Category": "Catégorie", "AlertLog": "Alerte",
+        "AlertJob": "Alerte", "InvoiceItem": "Ligne de facture",
+    }
+    return AUDIT_ENTITY_LABELS.get(code) or extra.get(code) or ("Autre objet" if code else "—")
 
 
-def _fmt_detail_value(v):
+def _fmt_detail_value(v, key=""):
+    key = _audit_key(key)
     if isinstance(v, bool):
         return "Oui" if v else "Non"
     if v is None or v == "":
         return "—"
     if isinstance(v, dict):
-        return ", ".join(f"{AUDIT_KEY_LABELS.get(k, k)} : {_fmt_detail_value(x)}" for k, x in v.items())
+        return ", ".join(f"{_audit_label(k)} : {_fmt_detail_value(x, k)}" for k, x in v.items()) or "—"
     if isinstance(v, (list, tuple)):
-        return ", ".join(_fmt_detail_value(x) for x in v)
-    return str(v)
+        return ", ".join(_fmt_detail_value(x, key) for x in v) or "—"
+
+    s = str(v)
+    if AUDIT_UUID.match(s):
+        return "Élément enregistré"
+    if key in AUDIT_MONEY_KEYS:
+        try:
+            d = Decimal(s)
+            if d.is_finite():
+                return fcfa(d)
+        except Exception:
+            pass
+    if key in AUDIT_QTY_KEYS:
+        try:
+            d = Decimal(s)
+            if d.is_finite():
+                return qty(d)
+        except Exception:
+            pass
+    if key in ("cooldown", "alert_cooldown_hours"):
+        try:
+            return f"{qty(Decimal(s))} h"
+        except Exception:
+            pass
+    if key in AUDIT_FREE_TEXT_KEYS:
+        return s
+    upper = s.strip().upper()
+    if upper in AUDIT_VALUE_LABELS:
+        return AUDIT_VALUE_LABELS[upper]
+    if upper in AUDIT_ACTION_LABELS:
+        return AUDIT_ACTION_LABELS[upper]
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s):
+        from datetime import date
+        try:
+            d = date.fromisoformat(s)
+            return f"{d.day} {FRENCH_MONTHS_SHORT[d.month]} {d.year}"
+        except ValueError:
+            pass
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}.*", s):
+        from datetime import datetime
+        try:
+            return date_lome(datetime.fromisoformat(s))
+        except Exception:
+            pass
+    if re.fullmatch(r"[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+", s):
+        return "Autre valeur"
+    return s
 
 
 @register.filter
 def audit_details(values):
-    """Rend un dictionnaire d'audit lisible : {'invoices': 10} -> 'Factures : 10'."""
+    """Rend les détails du journal lisibles, uniquement à l'affichage."""
     if not values:
         return "—"
     if isinstance(values, str):
@@ -223,10 +423,23 @@ def audit_details(values):
             try:
                 values = ast.literal_eval(values)
             except Exception:
-                return values
+                return _fmt_detail_value(values)
     if isinstance(values, dict):
-        return " · ".join(f"{AUDIT_KEY_LABELS.get(k, str(k).replace('_', ' ').capitalize())} : {_fmt_detail_value(v)}" for k, v in values.items()) or "—"
+        return " · ".join(f"{_audit_label(k)} : {_fmt_detail_value(v, k)}" for k, v in values.items()) or "—"
     return _fmt_detail_value(values)
+
+
+@register.filter
+def customer_type_label(value):
+    return {"STANDARD": "Client comptoir", "GROS_CLIENT": "Entreprise"}.get(str(value or ""), "Client")
+
+
+@register.filter
+def movement_reference(value):
+    s = str(value or "")
+    if s.startswith("BL-INIT"):
+        return "Stock initial"
+    return s
 
 
 @register.filter

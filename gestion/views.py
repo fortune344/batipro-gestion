@@ -1035,7 +1035,7 @@ def global_search_view(request):
         for c in c_qs[:5]:
             clients_res.append({
                 "title": c.full_name,
-                "subtitle": c.get_type_display() + (f" · {c.phone}" if c.phone else ""),
+                "subtitle": ("Entreprise" if c.type == CustomerType.GROS_CLIENT else "Client comptoir") + (f" · {c.phone}" if c.phone else ""),
                 "meta": f"Encours {int(c.current_balance):,} FCFA".replace(",", " ") if c.current_balance > 0 else "Solde net",
                 "url": f"{reverse('clients')}?q={c.full_name}",
             })

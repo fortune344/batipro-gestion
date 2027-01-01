@@ -34,7 +34,7 @@
           {% if ca_delta_pct is not None %}
           <div class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums {% if ca_delta_pct >= 0 %}bg-[#1F6E4A]/35 text-[#8BE8B9] border border-[#6CE0A9]/30{% else %}bg-[#A63E20]/40 text-[#FFD0C2] border border-[#F09A82]/30{% endif %}">
             <span>{% if ca_delta_pct >= 0 %}+{% endif %}{{ ca_delta_pct }} %</span>
-            <span class="font-normal opacity-85">vs période préc.</span>
+            <span class="font-normal opacity-85">par rapport à la période précédente</span>
           </div>
           {% endif %}
         </div>

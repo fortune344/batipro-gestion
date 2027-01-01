@@ -160,7 +160,7 @@
           <tr>
             <td>
               <div class="font-medium text-ink leading-snug">{{ mv.product.name|tight_name }}</div>
-              <div class="text-[11px] text-ink-muted tabular-nums mt-0.5">{{ mv.get_type_display }} · {{ mv.reference_id }} · {{ mv.created_at|date_lome:"short" }}</div>
+              <div class="text-[11px] text-ink-muted tabular-nums mt-0.5">{{ mv.get_type_display }} · {{ mv.reference_id|movement_reference }} · {{ mv.created_at|date_lome:"short" }}</div>
             </td>
             <td class="text-right font-mono text-xs font-semibold whitespace-nowrap {% if mv.qty_delta > 0 %}text-[#1B6B49]{% else %}text-[#9F2519]{% endif %}">
               {% if mv.qty_delta > 0 %}+{% endif %}{{ mv.qty_delta|qty }}

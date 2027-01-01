@@ -32,11 +32,11 @@
       document.documentElement.dataset.network = online ? 'online' : 'offline';
       if (pill && dot && label) {
         if (online) {
-          pill.className = 'hidden sm:inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-ink-secondary';
+          pill.className = 'hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-muted select-none';
           dot.className = 'h-1.5 w-1.5 rounded-full bg-savannah';
           label.textContent = 'En ligne';
         } else {
-          pill.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#E6B8B3] bg-[#F9E6E4] px-2.5 py-1 text-[11px] font-semibold text-[#821D13]';
+          pill.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#821D13] select-none';
           dot.className = 'h-1.5 w-1.5 rounded-full bg-[#B42318] animate-pulse';
           label.textContent = 'Hors ligne';
         }
