@@ -3,35 +3,150 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    background-color: #F8F7F4;
+    color: #181715;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   html, body {
     overflow-x: hidden;
   }
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-canvas text-ink font-sans text-sm leading-normal;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  :focus-visible {
+    outline: 2px solid #B84A24;
+    outline-offset: 2px;
   }
 }
 
 @layer components {
+  /* Core structural containers */
+  .panel {
+    @apply bg-surface border border-line rounded-xl shadow-card;
+  }
   .card {
-    @apply bg-white border border-slate-200/90 rounded-xl shadow-card;
+    @apply bg-surface border border-line rounded-xl shadow-card;
+  }
+  .panel-header {
+    @apply flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-line;
+  }
+  .panel-title {
+    @apply text-sm font-semibold text-ink tracking-tight;
+  }
+  .panel-subtitle {
+    @apply text-xs text-ink-muted mt-0.5;
+  }
+
+  /* Buttons — crisp hierarchy, zero washed-out states */
+  .btn-accent,
+  .btn-brand {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white shadow-card hover:bg-accent-hover active:bg-accent-active transition-colors disabled:bg-stone-300 disabled:text-stone-500 disabled:cursor-not-allowed disabled:shadow-none;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 active:bg-slate-950 transition disabled:opacity-50;
-  }
-  .btn-brand {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 active:bg-indigo-800 transition disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white shadow-card hover:bg-stone-800 active:bg-stone-950 transition-colors disabled:opacity-45 disabled:cursor-not-allowed;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line-strong bg-surface px-3.5 py-2 text-sm font-medium text-ink hover:bg-surface-muted active:bg-stone-200/70 transition-colors disabled:opacity-45;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-muted hover:text-ink transition-colors;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-red-700 transition;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-[#B42318] px-3.5 py-2 text-sm font-medium text-white hover:bg-[#911B12] active:bg-[#7A160E] transition-colors;
+  }
+
+  /* Inputs */
+  .field-label {
+    @apply block text-xs font-medium text-ink-secondary mb-1.5;
   }
   .input-field {
-    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20;
+    @apply block w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-stone-400 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15;
   }
+
+  /* Status badges — compact, dot + text, never overflowing */
   .badge {
-    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap;
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap leading-5;
+  }
+  .badge-dot {
+    @apply h-1.5 w-1.5 rounded-full shrink-0;
+  }
+  .badge-success {
+    @apply bg-[#EEF8F2] text-[#157347] ring-1 ring-inset ring-[#157347]/15;
+  }
+  .badge-warning {
+    @apply bg-[#FEF7EB] text-[#A15C07] ring-1 ring-inset ring-[#A15C07]/15;
+  }
+  .badge-danger {
+    @apply bg-[#FEF2F2] text-[#B42318] ring-1 ring-inset ring-[#B42318]/15;
+  }
+  .badge-neutral {
+    @apply bg-surface-muted text-ink-secondary ring-1 ring-inset ring-stone-900/10;
+  }
+  .badge-accent {
+    @apply bg-accent-soft text-accent-text ring-1 ring-inset ring-accent/20;
+  }
+
+  /* Dense data tables with sticky headers */
+  .data-table-wrap {
+    @apply overflow-x-auto;
+  }
+  .data-table {
+    @apply w-full border-collapse text-left text-[13px];
+  }
+  .data-table thead th {
+    @apply sticky top-0 z-10 bg-surface-subtle border-b border-line px-3 sm:px-4 py-2.5 text-[11px] font-medium text-ink-muted tracking-wide whitespace-nowrap;
+  }
+  .data-table tbody td {
+    @apply border-b border-line/70 px-3 sm:px-4 py-2.5 align-middle text-ink;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .data-table tbody tr {
+    @apply transition-colors hover:bg-surface-subtle;
+  }
+
+  /* Empty state */
+  .empty-state {
+    @apply flex flex-col items-center justify-center text-center py-10 px-6;
+  }
+  .empty-state-icon {
+    @apply flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface-subtle text-ink-muted mb-3;
+  }
+
+  /* Navigation items */
+  .nav-item {
+    @apply relative flex items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-stone-300 transition-colors hover:bg-sidebar-hover hover:text-white;
+  }
+  .nav-item-active {
+    @apply bg-sidebar-active text-white;
+  }
+  .nav-item-active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 2.5px;
+    border-radius: 2px;
+    background-color: #C2572A;
+  }
+  .nav-section {
+    @apply px-3 pt-5 pb-1.5 text-[11px] font-medium text-stone-500 tracking-wide;
+  }
+
+  /* HTMX loading skeleton */
+  .htmx-indicator {
+    display: none;
+  }
+  .htmx-request .htmx-indicator,
+  .htmx-request.htmx-indicator {
+    display: flex;
+  }
+  .skeleton-bar {
+    @apply rounded bg-stone-200/80 animate-pulse;
   }
 }

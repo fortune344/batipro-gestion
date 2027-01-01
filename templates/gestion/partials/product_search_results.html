@@ -1,15 +1,21 @@
 {% load batipro_tags %}
 {% for p in products %}
 <button type="button" onclick="addProductToCart('{{ p.id }}')"
-        class="w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-indigo-50/70 transition {% if p.is_out_of_stock %}opacity-50 cursor-not-allowed{% endif %}">
+        {% if p.is_out_of_stock %}disabled{% endif %}
+        class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-surface-muted/70 transition-colors disabled:opacity-45 disabled:cursor-not-allowed">
   <div class="min-w-0">
-    <div class="text-xs font-semibold text-slate-900 truncate">{{ p.name }}</div>
-    <div class="text-[11px] text-slate-500 font-mono">{{ p.sku }} · {{ p.unit_price|fcfa }} / {{ p.unit }}</div>
+    <div class="text-[13px] font-medium text-ink truncate">{{ p.name }}</div>
+    <div class="text-xs text-ink-muted mt-0.5 tabular-nums">
+      <span class="font-mono text-[11px]">{{ p.sku }}</span>
+      <span class="mx-1.5 text-line-strong">·</span>
+      <span>{{ p.unit_price|fcfa }} / {{ p.unit }}</span>
+    </div>
   </div>
-  <span class="badge shrink-0 tabular-nums {% if p.is_out_of_stock %}bg-red-100 text-red-800{% elif p.is_low_stock %}bg-amber-100 text-amber-800{% else %}bg-emerald-100 text-emerald-800{% endif %}">
+  <span class="badge shrink-0 tabular-nums {% if p.is_out_of_stock %}badge-danger{% elif p.is_low_stock %}badge-warning{% else %}badge-success{% endif %}">
+    <span class="badge-dot {% if p.is_out_of_stock %}bg-[#B42318]{% elif p.is_low_stock %}bg-[#A15C07]{% else %}bg-[#157347]{% endif %}"></span>
     {{ p.stock_qty|qty }} {{ p.unit }}
   </span>
 </button>
 {% empty %}
-<div class="px-3 py-4 text-center text-xs text-slate-500">Aucun article trouvé.</div>
+<div class="px-4 py-6 text-center text-xs text-ink-muted">Aucun article ne correspond à votre recherche.</div>
 {% endfor %}

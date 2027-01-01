@@ -4,43 +4,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connexion — {{ company.company_name|default:"BâtiPro Gestion" }}</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='14'%3EBP%3C/text%3E%3C/svg%3E">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Connexion — {{ company.company_name|default:"BâtiPro Négoce" }}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23161513'/%3E%3Cpath d='M8 23V9h7.5a4 4 0 0 1 2.8 6.8A4.2 4.2 0 0 1 16 23H8Z' fill='none' stroke='%23F8F7F4' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M21 9h3v14h-3z' fill='%23C2572A'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-  <div class="w-full max-w-md">
-    <div class="text-center mb-8">
-      <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white font-extrabold text-lg shadow-lg mb-4">BP</div>
-      <h1 class="text-2xl font-bold text-white tracking-tight">{{ company.company_name|default:"BâtiPro Négoce SARL" }}</h1>
-      <p class="text-sm text-slate-400 mt-1">{{ company.tagline|default:"Gestion commerciale, caisse, crédits, livraisons & stocks" }}</p>
+<body class="min-h-screen bg-canvas text-ink">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Architectural Brand Panel (Desktop) -->
+    <div class="hidden lg:flex lg:col-span-5 xl:col-span-5 flex-col justify-between bg-sidebar text-stone-200 p-10 xl:p-12 relative overflow-hidden">
+      <!-- Subtle architectural grid lines -->
+      <svg class="absolute inset-0 h-full w-full opacity-[0.06] pointer-events-none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <pattern id="bp-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#F8F7F4" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#bp-grid)"/>
+      </svg>
+
+      <div class="relative z-10 flex items-center gap-3">
+        <svg class="h-8 w-8 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#23211E"/>
+          <path d="M6.5 20.5V7.5H13.2C15.1 7.5 16.5 8.7 16.5 10.4C16.5 11.7 15.7 12.7 14.5 13.1C16.1 13.5 17.2 14.8 17.2 16.5C17.2 18.8 15.5 20.5 13 20.5H6.5Z" stroke="#F8F7F4" stroke-width="1.9" stroke-linejoin="round"/>
+          <path d="M9.5 13.2H13" stroke="#F8F7F4" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="19.5" y="7.5" width="2.8" height="13" rx="0.8" fill="#C2572A"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="text-base font-semibold tracking-tight text-white">BâtiPro</div>
+          <div class="text-xs text-stone-400">{{ company.company_name|default:"BâtiPro Négoce SARL" }}</div>
+        </div>
+      </div>
+
+      <div class="relative z-10 max-w-md space-y-6">
+        <div class="h-0.5 w-10 bg-accent"></div>
+        <h2 class="text-2xl xl:text-[28px] font-semibold tracking-tight text-white leading-snug">
+          Gestion commerciale et suivi d'exploitation pour le négoce de matériaux.
+        </h2>
+        <p class="text-sm text-stone-400 leading-relaxed">
+          Facturation au comptoir, encaissement en caisse, suivi des stocks critiques, plafonds de crédit clients et livraisons chantiers réunis dans un seul espace.
+        </p>
+
+        <div class="grid grid-cols-3 gap-4 pt-6 border-t border-sidebar-border text-xs">
+          <div>
+            <div class="font-medium text-white">Facturation</div>
+            <div class="text-stone-400 mt-0.5">Devis, factures A4/A5</div>
+          </div>
+          <div>
+            <div class="font-medium text-white">Caisse</div>
+            <div class="text-stone-400 mt-0.5">Espèces, Mobile Money</div>
+          </div>
+          <div>
+            <div class="font-medium text-white">Stocks</div>
+            <div class="text-stone-400 mt-0.5">Alertes &amp; mouvements</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 text-xs text-stone-500 flex items-center justify-between">
+        <span>{{ company.company_name|default:"BâtiPro Négoce SARL" }}</span>
+        <span>Lomé, Togo</span>
+      </div>
     </div>
 
-    <div class="bg-white rounded-2xl shadow-elevated p-6 sm:p-8 border border-slate-200">
-      <h2 class="text-lg font-bold text-slate-900 mb-1">Accès sécurisé</h2>
-      <p class="text-xs text-slate-500 mb-6">Connectez-vous avec votre identifiant personnel. Verrouillage automatique après 5 échecs.</p>
-
-      {% if error %}
-      <div class="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm font-medium text-red-800">{{ error }}</div>
-      {% endif %}
-
-      <form method="post" class="space-y-4">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ next }}">
-        <div>
-          <label for="username" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">Identifiant</label>
-          <input id="username" name="username" type="text" required autofocus autocomplete="username" class="input-field" placeholder="ex. chef, facturier, caissier, stock, admin">
+    <!-- Right Form Panel -->
+    <div class="lg:col-span-7 xl:col-span-7 flex flex-col justify-between px-5 py-8 sm:px-10 lg:px-16">
+      <!-- Mobile Brand Header -->
+      <div class="flex lg:hidden items-center gap-2.5">
+        <svg class="h-7 w-7 shrink-0" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6" fill="#161513"/>
+          <path d="M6.5 20.5V7.5H13.2C15.1 7.5 16.5 8.7 16.5 10.4C16.5 11.7 15.7 12.7 14.5 13.1C16.1 13.5 17.2 14.8 17.2 16.5C17.2 18.8 15.5 20.5 13 20.5H6.5Z" stroke="#F8F7F4" stroke-width="1.9" stroke-linejoin="round"/>
+          <rect x="19.5" y="7.5" width="2.8" height="13" rx="0.8" fill="#C2572A"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="text-sm font-semibold tracking-tight text-ink">BâtiPro</div>
+          <div class="text-[11px] text-ink-muted">{{ company.company_name|default:"BâtiPro Négoce SARL" }}</div>
         </div>
-        <div>
-          <label for="password" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1.5">Mot de passe</label>
-          <input id="password" name="password" type="password" required autocomplete="current-password" class="input-field" placeholder="••••••••••••">
+      </div>
+
+      <!-- Centered Login Card -->
+      <div class="w-full max-w-[380px] mx-auto my-auto py-8">
+        <div class="mb-7">
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-ink">Connexion à votre espace</h1>
+          <p class="text-sm text-ink-muted mt-1.5">Saisissez vos identifiants professionnels pour accéder à votre poste.</p>
         </div>
-        <button type="submit" class="btn-brand w-full py-2.5 text-sm">Se connecter</button>
-      </form>
+
+        {% if error %}
+        <div class="mb-5 flex items-start gap-2.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 text-[13px] font-medium text-[#B42318]" role="alert">
+          <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="post" class="space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ next }}">
+
+          <div>
+            <label for="username" class="field-label">Identifiant</label>
+            <input id="username" name="username" type="text" required autofocus autocomplete="username" class="input-field h-11" placeholder="Votre identifiant">
+          </div>
+
+          <div>
+            <label for="password" class="field-label">Mot de passe</label>
+            <div class="relative">
+              <input id="password" name="password" type="password" required autocomplete="current-password" class="input-field h-11 pr-10" placeholder="••••••••">
+              <button type="button" onclick="togglePassword()" aria-label="Afficher ou masquer le mot de passe" class="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink transition-colors">
+                <svg id="eye-icon" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-accent w-full h-11 text-sm font-medium mt-2">
+            Se connecter
+          </button>
+        </form>
+
+        <p class="text-xs text-ink-muted mt-6 leading-relaxed">
+          Accès réservé au personnel autorisé. En cas d'oubli d'identifiant, contactez la direction.
+        </p>
+      </div>
+
+      <div class="text-xs text-ink-muted text-center lg:text-left">
+        {{ company.company_name|default:"BâtiPro Négoce SARL" }} · Lomé, Togo
+      </div>
     </div>
-
-    <p class="text-center text-xs text-slate-500 mt-6">Cloisonnement RBAC 5 profils · Argon2id · Audit immuable PostgreSQL</p>
   </div>
+
+  <script>
+    function togglePassword() {
+      const input = document.getElementById('password');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+  </script>
 </body>
 </html>

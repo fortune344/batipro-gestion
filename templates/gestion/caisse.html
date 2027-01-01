@@ -1,115 +1,190 @@
 {% extends "gestion/base.html" %}
 {% load batipro_tags %}
-{% block title %}Poste Caisse{% endblock %}
-{% block page_title %}Poste Caisse &amp; Clôtures (Étape 2){% endblock %}
+{% block title %}Caisse &amp; Clôtures{% endblock %}
+{% block page_title %}Caisse &amp; Clôtures{% endblock %}
 
 {% block content %}
-<!-- Cash Session Bar -->
+<!-- Cash Session Control Panel -->
 {% if can_operate %}
-<div class="card p-4 sm:p-5">
+<section class="panel p-4 sm:p-5">
   {% if open_session %}
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <span class="badge bg-emerald-100 text-emerald-800">Session ouverte</span>
-      <div class="text-sm font-bold text-slate-900 mt-1">Fond : {{ open_session.opening_float|fcfa }} · Espèces théoriques attendues : <span class="text-indigo-700">{{ open_session.expected_cash|fcfa }}</span></div>
-      <div class="text-xs text-slate-500">Ouverte le {{ open_session.opened_at|date:"d/m/Y à H:i" }}</div>
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div class="space-y-1">
+      <div class="flex items-center gap-2">
+        <span class="badge badge-success">
+          <span class="badge-dot bg-[#157347]"></span>
+          Session ouverte
+        </span>
+        <span class="text-xs text-ink-muted tabular-nums">Depuis le {{ open_session.opened_at|date_lome:"short" }}</span>
+      </div>
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 pt-1 text-sm">
+        <span class="text-ink-secondary">Fond de caisse : <strong class="font-semibold text-ink tabular-nums">{{ open_session.opening_float|fcfa }}</strong></span>
+        <span class="text-ink-secondary">Espèces attendues : <strong class="font-semibold text-accent-text tabular-nums">{{ open_session.expected_cash|fcfa }}</strong></span>
+      </div>
     </div>
-    <form method="post" class="flex flex-wrap items-end gap-2">
+
+    <form method="post" class="flex flex-col sm:flex-row sm:items-end gap-2.5">
       {% csrf_token %}
       <input type="hidden" name="action" value="close_session">
       <input type="hidden" name="session_id" value="{{ open_session.id }}">
-      <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Espèces comptées (FCFA)</label>
-        <input type="number" name="counted_cash" step="100" min="0" required class="input-field w-44 tabular-nums" placeholder="{{ open_session.expected_cash|floatformat:0 }}">
+      <div class="flex-1 sm:flex-none">
+        <label class="field-label">Espèces comptées (FCFA)</label>
+        <input type="number" name="counted_cash" step="100" min="0" required class="input-field sm:w-44 tabular-nums" placeholder="{{ open_session.expected_cash|floatformat:0 }}">
       </div>
-      <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Observation</label>
-        <input type="text" name="notes" class="input-field w-48" placeholder="RAS / écart...">
+      <div class="flex-1 sm:flex-none">
+        <label class="field-label">Observation</label>
+        <input type="text" name="notes" class="input-field sm:w-44" placeholder="RAS ou motif d'écart">
       </div>
-      <button type="submit" class="btn-danger text-xs py-2.5">Clôturer la caisse</button>
+      <button type="submit" class="btn-danger h-[38px] text-xs whitespace-nowrap">Clôturer la caisse</button>
     </form>
   </div>
   {% else %}
-  <div class="flex flex-wrap items-center justify-between gap-4">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
-      <span class="badge bg-amber-100 text-amber-800">Aucune session espèces ouverte</span>
-      <p class="text-xs text-slate-600 mt-1">Ouvrez votre tiroir-caisse en début de journée pour suivre les espèces et générer le rapport de clôture.</p>
+      <span class="badge badge-warning">
+        <span class="badge-dot bg-[#A15C07]"></span>
+        Caisse fermée
+      </span>
+      <p class="text-xs text-ink-muted mt-1.5">Ouvrez votre tiroir-caisse en début de journée pour suivre les espèces et éditer la clôture.</p>
     </div>
-    <form method="post" class="flex items-end gap-2">
+    <form method="post" class="flex items-end gap-2.5">
       {% csrf_token %}
       <input type="hidden" name="action" value="open_session">
       <div>
-        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Fond de caisse (FCFA)</label>
+        <label class="field-label">Fond de caisse (FCFA)</label>
         <input type="number" name="opening_float" value="50000" step="1000" min="0" required class="input-field w-40 tabular-nums">
       </div>
-      <button type="submit" class="btn-brand text-xs py-2.5">Ouvrir la caisse</button>
+      <button type="submit" class="btn-accent h-[38px] text-xs whitespace-nowrap">Ouvrir la caisse</button>
     </form>
   </div>
   {% endif %}
-</div>
+</section>
 {% else %}
-<div class="rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-700">
-  Mode <strong>Consultation uniquement</strong> — L'encaissement est réservé au Caissier et au Chef d'entreprise.
+<div class="rounded-lg border border-line bg-surface-muted px-4 py-3 text-xs text-ink-secondary">
+  Mode <strong class="font-medium text-ink">consultation</strong> — L'encaissement est réservé au caissier et à la direction.
 </div>
 {% endif %}
 
 <!-- Pending Invoices Queue -->
-<div class="card p-5 space-y-4">
-  <div class="flex flex-wrap items-center justify-between gap-3">
+<section class="panel overflow-hidden">
+  <div class="panel-header">
     <div>
-      <h2 class="text-base font-bold text-slate-900">File des factures en attente de paiement ({{ pending_invoices|length }})</h2>
-      <p class="text-xs text-slate-500">Sélectionnez une facture pour encaisser — les articles et prix unitaires sont verrouillés.</p>
+      <h2 class="panel-title">Factures en attente de règlement ({{ pending_invoices|length }})</h2>
+      <p class="panel-subtitle">Les articles et tarifs sont verrouillés par la facturation.</p>
     </div>
-    <form method="get" class="flex items-center gap-2">
-      <input type="search" name="q" value="{{ q }}" placeholder="N° facture ou client..." class="input-field w-56">
-      <button type="submit" class="btn-secondary">Filtrer</button>
+    <form method="get" class="flex items-center gap-2 w-full sm:w-auto">
+      <div class="relative flex-1 sm:w-60">
+        <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" name="q" value="{{ q }}" placeholder="N° facture ou client…" class="input-field pl-8 py-1.5 text-xs">
+      </div>
+      <button type="submit" class="btn-secondary text-xs py-1.5 px-3">Filtrer</button>
     </form>
   </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+  {% if pending_invoices %}
+  <!-- Desktop Dense Table -->
+  <div class="hidden md:block data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Facture</th>
+          <th>Client</th>
+          <th>Détail</th>
+          <th>Émise le</th>
+          <th class="text-right">Montant à encaisser</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in pending_invoices %}
+        <tr>
+          <td class="font-mono text-xs font-medium text-ink whitespace-nowrap">{{ inv.invoice_number }}</td>
+          <td>
+            <div class="font-medium text-ink">{{ inv.customer.full_name }}</div>
+            {% if inv.customer.credit_allowed %}
+            <div class="text-[11px] text-ink-muted tabular-nums">Crédit disponible : {{ inv.customer.available_credit|fcfa }}</div>
+            {% endif %}
+          </td>
+          <td class="text-ink-secondary text-xs whitespace-nowrap">
+            {{ inv.items.count }} ligne{{ inv.items.count|pluralize }}{% if inv.delivery %} · Livraison {{ inv.delivery_fee|fcfa }}{% endif %}
+          </td>
+          <td class="text-xs text-ink-muted tabular-nums whitespace-nowrap">{{ inv.created_at|date_lome:"short" }}</td>
+          <td class="text-right tabular-nums font-semibold text-ink whitespace-nowrap">{{ inv.total_amount|fcfa }}</td>
+          <td class="text-right whitespace-nowrap">
+            <a href="{% url 'caisse_invoice_detail' inv.id %}" class="btn-accent text-xs py-1.5 px-3">
+              {% if can_operate %}Encaisser →{% else %}Consulter{% endif %}
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mobile Touch-Friendly List -->
+  <div class="md:hidden divide-y divide-line">
     {% for inv in pending_invoices %}
-    <div class="rounded-xl border border-slate-200 p-4 flex flex-col justify-between gap-3 hover:border-indigo-300 transition bg-white">
-      <div class="space-y-1">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-mono text-xs font-bold text-indigo-700">{{ inv.invoice_number }}</span>
-          <span class="text-[11px] text-slate-500">{{ inv.created_at|date:"d/m H:i" }}</span>
+    <div class="p-4 space-y-3">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="font-mono text-xs font-medium text-ink">{{ inv.invoice_number }}</div>
+          <div class="text-sm font-medium text-ink truncate mt-0.5">{{ inv.customer.full_name }}</div>
+          <div class="text-xs text-ink-muted mt-0.5 tabular-nums">{{ inv.items.count }} ligne{{ inv.items.count|pluralize }} · {{ inv.created_at|date_lome:"short" }}</div>
         </div>
-        <div class="text-sm font-bold text-slate-900 truncate">{{ inv.customer.full_name }}</div>
-        <div class="text-xs text-slate-500">{{ inv.items.count }} ligne(s){% if inv.delivery %} · + Livraison {{ inv.delivery_fee|fcfa }}{% endif %}</div>
-        {% if inv.customer.credit_allowed %}
-        <div class="text-[11px] text-indigo-700 font-medium">Gros client — Crédit dispo : {{ inv.customer.available_credit|fcfa }}</div>
-        {% endif %}
+        <div class="text-right shrink-0">
+          <div class="text-base font-semibold text-ink tabular-nums">{{ inv.total_amount|fcfa }}</div>
+        </div>
       </div>
-      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-        <span class="text-base font-extrabold text-slate-900 tabular-nums">{{ inv.total_amount|fcfa }}</span>
-        <a href="{% url 'caisse_invoice_detail' inv.id %}" class="btn-brand text-xs py-2 px-3">
-          {% if can_operate %}Encaisser →{% else %}Consulter{% endif %}
-        </a>
+      {% if inv.customer.credit_allowed %}
+      <div class="text-xs text-ink-secondary bg-surface-subtle rounded-md px-2.5 py-1.5 border border-line tabular-nums">
+        Compte entreprise · Crédit dispo : <strong class="font-medium text-ink">{{ inv.customer.available_credit|fcfa }}</strong>
       </div>
+      {% endif %}
+      <a href="{% url 'caisse_invoice_detail' inv.id %}" class="btn-accent w-full h-10 text-sm">
+        {% if can_operate %}Encaisser cette facture →{% else %}Consulter{% endif %}
+      </a>
     </div>
-    {% empty %}
-    <div class="col-span-full py-8 text-center text-sm text-slate-500">Aucune facture en attente de règlement.</div>
     {% endfor %}
   </div>
-</div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">
+      <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="text-sm font-medium text-ink">Aucune facture en attente</div>
+    <p class="text-xs text-ink-muted mt-1">Toutes les factures émises ont déjà été encaissées.</p>
+  </div>
+  {% endif %}
+</section>
 
 <!-- Pending Bank Transfers -->
 {% if pending_bank_transfers %}
-<div class="card p-5 space-y-3">
-  <h2 class="text-sm font-bold text-slate-900">Virements bancaires en attente de confirmation</h2>
-  <div class="overflow-x-auto">
-    <table class="w-full text-xs text-left">
-      <thead class="text-slate-500 uppercase border-b border-slate-200">
-        <tr><th class="py-2 pr-3">Facture</th><th class="py-2 pr-3">Client</th><th class="py-2 pr-3">Réf. bancaire</th><th class="py-2 pr-3 text-right">Montant</th><th class="py-2 text-right">Action</th></tr>
+<section class="panel overflow-hidden">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Virements bancaires à confirmer ({{ pending_bank_transfers|length }})</h2>
+      <p class="panel-subtitle">Validez dès réception des fonds sur le compte de l'entreprise.</p>
+    </div>
+  </div>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Facture</th>
+          <th>Client</th>
+          <th>Référence</th>
+          <th class="text-right">Montant</th>
+          <th class="text-right">Action</th>
+        </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100">
+      <tbody>
         {% for p in pending_bank_transfers %}
         <tr>
-          <td class="py-2.5 pr-3 font-mono font-semibold">{{ p.invoice.invoice_number }}</td>
-          <td class="py-2.5 pr-3">{{ p.invoice.customer.full_name }}</td>
-          <td class="py-2.5 pr-3 font-mono">{{ p.transaction_ref }}</td>
-          <td class="py-2.5 pr-3 text-right font-bold tabular-nums">{{ p.amount|fcfa }}</td>
-          <td class="py-2.5 text-right">
+          <td class="font-mono text-xs font-medium">{{ p.invoice.invoice_number }}</td>
+          <td class="font-medium">{{ p.invoice.customer.full_name }}</td>
+          <td class="font-mono text-xs text-ink-secondary">{{ p.transaction_ref|default:"—" }}</td>
+          <td class="text-right tabular-nums font-medium">{{ p.amount|fcfa }}</td>
+          <td class="text-right">
             {% if can_operate %}
             <form method="post" class="inline">
               {% csrf_token %}
@@ -124,53 +199,103 @@
       </tbody>
     </table>
   </div>
-</div>
+</section>
 {% endif %}
 
 <!-- Recent Validated + Sessions -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-  <div class="card p-5 space-y-3">
-    <h2 class="text-sm font-bold text-slate-900">Dernières factures validées en caisse</h2>
-    <div class="space-y-2">
-      {% for inv in recent_validated %}
-      <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs">
-        <div class="min-w-0">
-          <div class="font-mono font-bold text-slate-900">{{ inv.invoice_number }}</div>
-          <div class="text-slate-600 truncate">{{ inv.customer.full_name }}</div>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="text-right tabular-nums">
-            <div class="font-bold">{{ inv.total_amount|fcfa }}</div>
-            <div class="text-[11px] text-slate-500">{{ inv.display_status }}</div>
-          </div>
-          <a href="{% url 'pdf_receipt' inv.id %}" target="_blank" class="btn-secondary text-[11px] py-1 px-2">Reçu PDF</a>
-        </div>
-      </div>
-      {% endfor %}
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+  <!-- Recent Validated -->
+  <div class="panel overflow-hidden">
+    <div class="panel-header">
+      <h2 class="panel-title">Derniers encaissements</h2>
     </div>
+    {% if recent_validated %}
+    <div class="data-table-wrap max-h-96 overflow-y-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Facture &amp; client</th>
+            <th class="text-right">Montant</th>
+            <th class="hidden sm:table-cell">Statut</th>
+            <th class="text-right">Reçu</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for inv in recent_validated %}
+          <tr>
+            <td class="max-w-[140px] sm:max-w-[180px]">
+              <a href="{% url 'caisse_invoice_detail' inv.id %}" class="font-mono text-xs font-medium text-ink hover:text-accent transition-colors">{{ inv.invoice_number }}</a>
+              <div class="text-xs text-ink-muted truncate">{{ inv.customer.full_name }}</div>
+            </td>
+            <td class="text-right tabular-nums font-medium whitespace-nowrap">
+              <div>{{ inv.total_amount|fcfa }}</div>
+              <div class="sm:hidden mt-0.5 text-[11px] font-normal {% if inv.status == 'PAID' %}text-[#157347]{% else %}text-[#A15C07]{% endif %}">{{ inv.status|short_status }}</div>
+            </td>
+            <td class="hidden sm:table-cell whitespace-nowrap">
+              <span class="badge {% if inv.status == 'PAID' %}badge-success{% else %}badge-warning{% endif %}">
+                <span class="badge-dot {% if inv.status == 'PAID' %}bg-[#157347]{% else %}bg-[#A15C07]{% endif %}"></span>
+                {{ inv.status|short_status }}
+              </span>
+            </td>
+            <td class="text-right whitespace-nowrap">
+              <a href="{% url 'pdf_receipt' inv.id %}" target="_blank" class="px-2 py-1 rounded border border-line bg-surface hover:bg-surface-muted text-xs font-medium text-ink-secondary hover:text-ink transition-colors"><span class="hidden sm:inline">Reçu </span>PDF</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="text-xs text-ink-muted">Aucun encaissement enregistré.</div>
+    </div>
+    {% endif %}
   </div>
 
-  <div class="card p-5 space-y-3">
-    <h2 class="text-sm font-bold text-slate-900">Historique des clôtures de caisse</h2>
-    <div class="space-y-2">
-      {% for s in sessions %}
-      <div class="flex items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50/50 px-3 py-2 text-xs">
-        <div>
-          <div class="font-semibold text-slate-900">{{ s.cashier.full_name }}</div>
-          <div class="text-slate-500">{{ s.opened_at|date:"d/m/Y H:i" }} · {{ s.get_status_display }}</div>
-        </div>
-        <div class="flex items-center gap-3 shrink-0">
-          <div class="text-right tabular-nums">
-            <div class="font-bold">Attendu : {{ s.expected_cash|fcfa }}</div>
-            {% if s.variance is not None %}
-            <div class="{% if s.variance == 0 %}text-emerald-600{% else %}text-red-600 font-bold{% endif %}">Écart : {{ s.variance|fcfa }}</div>
-            {% endif %}
-          </div>
-          <a href="{% url 'pdf_cash_closing' s.id %}" target="_blank" class="btn-secondary text-[11px] py-1 px-2">PDF</a>
-        </div>
-      </div>
-      {% endfor %}
+  <!-- Cash Closings History -->
+  <div class="panel overflow-hidden">
+    <div class="panel-header">
+      <h2 class="panel-title">Historique des clôtures</h2>
     </div>
+    {% if sessions %}
+    <div class="data-table-wrap max-h-96 overflow-y-auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Caissier</th>
+            <th class="text-right">Attendu</th>
+            <th class="text-right">Écart</th>
+            <th class="text-right">Rapport</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td>
+              <div class="font-medium text-ink">{{ s.cashier.full_name }}</div>
+              <div class="text-[11px] text-ink-muted tabular-nums">{{ s.opened_at|date_lome:"short" }} · {{ s.get_status_display }}</div>
+            </td>
+            <td class="text-right tabular-nums font-medium whitespace-nowrap">{{ s.expected_cash|fcfa }}</td>
+            <td class="text-right tabular-nums whitespace-nowrap">
+              {% if s.variance is not None %}
+              <span class="{% if s.variance == 0 %}text-[#157347]{% else %}text-[#B42318] font-semibold{% endif %}">{{ s.variance|fcfa }}</span>
+              {% else %}
+              <span class="badge badge-success">Ouverte</span>
+              {% endif %}
+            </td>
+            <td class="text-right whitespace-nowrap">
+              <a href="{% url 'pdf_cash_closing' s.id %}" target="_blank" class="px-2 py-1 rounded border border-line bg-surface hover:bg-surface-muted text-xs font-medium text-ink-secondary hover:text-ink transition-colors">PDF</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <div class="text-xs text-ink-muted">Aucune clôture enregistrée.</div>
+    </div>
+    {% endif %}
   </div>
-</div>
+</section>
 {% endblock %}

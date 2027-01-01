@@ -137,12 +137,87 @@ def home_redirect_view(request):
 # ---------------------------------------------------------------------------
 @role_required(RoleCode.ADMIN, RoleCode.CHEF_ENTREPRISE)
 def dashboard_view(request):
+    from django.db.models import Sum
+    from gestion.services.dashboard import _sum_revenue
+
     data = get_direction_dashboard_data()
-    data["chart_days_json"] = json.dumps(data["chart_days"])
-    data["treasury_json"] = json.dumps({
-        "cash": str(data["treasury_by_method"]["CASH"]),
-        "momo": str(data["treasury_by_method"]["MOBILE_MONEY"]),
-        "bank": str(data["treasury_by_method"]["BANK_TRANSFER_CONFIRMED"]),
+    now_local = timezone.localtime(timezone.now())
+    since_30d = now_local.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=30)
+    validated_statuses = [InvoiceStatus.PAID, InvoiceStatus.PARTIAL]
+    val_30d = Invoice.objects.filter(status__in=validated_statuses, validated_at__gte=since_30d)
+    ca_30d = _sum_revenue(val_30d)
+
+    invoices_emitted_30d = Invoice.objects.filter(created_at__gte=since_30d).exclude(status=InvoiceStatus.CANCELLED).count()
+    invoices_paid_30d = Invoice.objects.filter(created_at__gte=since_30d, status=InvoiceStatus.PAID).count()
+    invoices_partial_30d = Invoice.objects.filter(created_at__gte=since_30d, status=InvoiceStatus.PARTIAL).count()
+
+    pay_30d = Payment.objects.filter(paid_at__gte=since_30d)
+    zero = Decimal("0.00")
+    treasury_30d = {
+        "CASH": pay_30d.filter(method=PaymentMethod.CASH).aggregate(t=Sum("amount"))["t"] or zero,
+        "MOBILE_MONEY": pay_30d.filter(method=PaymentMethod.MOBILE_MONEY).aggregate(t=Sum("amount"))["t"] or zero,
+        "BANK_TRANSFER_CONFIRMED": pay_30d.filter(
+            method=PaymentMethod.BANK_TRANSFER, bank_status=BankStatus.CONFIRMED
+        ).aggregate(t=Sum("amount"))["t"] or zero,
+        "BANK_TRANSFER_PENDING": pay_30d.filter(
+            method=PaymentMethod.BANK_TRANSFER, bank_status=BankStatus.PENDING
+        ).aggregate(t=Sum("amount"))["t"] or zero,
+    }
+    treasury_total_30d = (
+        treasury_30d["CASH"] + treasury_30d["MOBILE_MONEY"] + treasury_30d["BANK_TRANSFER_CONFIRMED"]
+    )
+
+    requested_period = request.GET.get("period", "auto")
+    if requested_period == "month":
+        active_period = "month"
+    elif requested_period == "30d":
+        active_period = "30d"
+    else:
+        active_period = "30d" if (data["ca_month"] == zero and ca_30d > zero) else "month"
+
+    if active_period == "30d":
+        active_ca = ca_30d
+        active_emitted = invoices_emitted_30d
+        active_paid = invoices_paid_30d
+        active_partial = invoices_partial_30d
+        active_treasury = treasury_30d
+        active_treasury_total = treasury_total_30d
+        period_label = "30 derniers jours"
+    else:
+        active_ca = data["ca_month"]
+        active_emitted = data["invoices_emitted_month"]
+        active_paid = data["invoices_paid_month"]
+        active_partial = data["invoices_partial_month"]
+        active_treasury = data["treasury_by_method"]
+        active_treasury_total = data["treasury_total_month"]
+        period_label = "Mois en cours"
+
+    def _share(part):
+        if active_treasury_total <= zero:
+            return 0
+        return int(round((part / active_treasury_total) * 100))
+
+    data.update({
+        "active_period": active_period,
+        "period_label": period_label,
+        "active_ca": active_ca,
+        "active_emitted": active_emitted,
+        "active_paid": active_paid,
+        "active_partial": active_partial,
+        "active_treasury": active_treasury,
+        "active_treasury_total": active_treasury_total,
+        "treasury_has_data": active_treasury_total > zero,
+        "treasury_shares": {
+            "CASH": _share(active_treasury["CASH"]),
+            "MOBILE_MONEY": _share(active_treasury["MOBILE_MONEY"]),
+            "BANK": _share(active_treasury["BANK_TRANSFER_CONFIRMED"]),
+        },
+        "chart_days_json": json.dumps(data["chart_days"]),
+        "treasury_json": json.dumps({
+            "cash": str(active_treasury["CASH"]),
+            "momo": str(active_treasury["MOBILE_MONEY"]),
+            "bank": str(active_treasury["BANK_TRANSFER_CONFIRMED"]),
+        }),
     })
     return render(request, "gestion/dashboard.html", data)
 
