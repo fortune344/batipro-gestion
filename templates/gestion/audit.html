@@ -11,7 +11,7 @@
       <p class="panel-subtitle">Journal horodaté et inaltérable des actions enregistrées dans l'application</p>
     </div>
     <form method="get" class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-      <input type="search" name="action" value="{{ action_q }}" placeholder="Action, entité…" class="input-field py-1.5 text-xs flex-1 sm:w-44">
+      <input type="search" name="action" value="{{ action_q }}" placeholder="Rechercher une opération…" class="input-field py-1.5 text-xs flex-1 sm:w-44">
       <select name="role" aria-label="Filtrer par rôle" class="input-field py-1.5 text-xs w-full sm:w-44">
         <option value="">Tous les rôles</option>
         {% for code, label in roles %}<option value="{{ code }}" {% if role_q == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -38,10 +38,10 @@
         <tr>
           <td class="whitespace-nowrap font-mono text-xs text-ink-secondary tabular-nums">{{ log.created_at|date_lome:"full" }}</td>
           <td class="font-medium text-ink whitespace-nowrap">{{ log.user.full_name|clean_name|default:"Système" }}</td>
-          <td class="whitespace-nowrap"><span class="badge badge-neutral">{{ log.user_role }}</span></td>
-          <td class="font-mono text-xs font-medium text-accent-text whitespace-nowrap">{{ log.action }}</td>
-          <td class="text-xs text-ink-secondary whitespace-nowrap">{{ log.entity_type }}</td>
-          <td class="font-mono text-[11px] text-ink-muted max-w-sm break-all leading-relaxed">{{ log.new_values|default:"—" }}</td>
+          <td class="whitespace-nowrap"><span class="badge badge-neutral">{{ log.user_role|audit_role }}</span></td>
+          <td class="text-xs font-medium text-ink whitespace-nowrap">{{ log.action|audit_action }}</td>
+          <td class="text-xs text-ink-secondary whitespace-nowrap">{{ log.entity_type|audit_entity }}</td>
+          <td class="text-xs text-ink-muted max-w-sm leading-relaxed">{{ log.new_values|audit_details }}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -53,16 +53,16 @@
     {% for log in logs %}
     <div class="p-4 space-y-1.5">
       <div class="flex items-center justify-between gap-2">
-        <span class="font-mono text-xs font-medium text-accent-text">{{ log.action }}</span>
+        <span class="text-[13px] font-medium text-ink">{{ log.action|audit_action }}</span>
         <span class="text-[11px] text-ink-muted tabular-nums">{{ log.created_at|date_lome:"short" }}</span>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <span class="font-medium text-ink">{{ log.user.full_name|clean_name|default:"Système" }}</span>
-        <span class="badge badge-neutral">{{ log.user_role }}</span>
-        <span class="text-ink-muted">{{ log.entity_type }}</span>
+        <span class="badge badge-neutral">{{ log.user_role|audit_role }}</span>
+        <span class="text-ink-muted">{{ log.entity_type|audit_entity }}</span>
       </div>
       {% if log.new_values %}
-      <div class="font-mono text-[11px] text-ink-muted bg-surface-subtle rounded px-2.5 py-1.5 border border-line break-all">{{ log.new_values }}</div>
+      <div class="text-xs text-ink-secondary bg-surface-subtle rounded px-2.5 py-1.5 border border-line">{{ log.new_values|audit_details }}</div>
       {% endif %}
     </div>
     {% endfor %}

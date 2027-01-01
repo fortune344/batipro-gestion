@@ -99,3 +99,130 @@ def clean_name(full_name):
     """Strip trailing parenthetical role tags like 'Koffi Mensah (Direction)' -> 'Koffi Mensah'."""
     import re
     return re.sub(r"\s*\([^)]*\)\s*$", "", str(full_name or "")).strip()
+
+
+@register.filter
+def client_name(full_name):
+    """Nom client sans qualificatif entre parenthèses en fin de nom (« Client Comptoir (Passage) » -> « Client Comptoir »)."""
+    import re
+    return re.sub(r"\s*\((?:passage|comptoir|standard)\)\s*$", "", str(full_name or ""), flags=re.I).strip()
+
+
+@register.filter
+def tight_name(value):
+    """Évite qu'un suffixe court (SA, SARL) ou une parenthèse de conditionnement se retrouve seul en fin de ligne."""
+    import re
+    from django.utils.safestring import mark_safe
+    from django.utils.html import escape
+    text = escape(str(value or ""))
+    text = re.sub(r"\(([^()]*)\)", lambda m: "(" + m.group(1).replace(" ", "&nbsp;") + ")", text)
+    text = re.sub(r" (SA|SARL|SAS|SUARL)\s*$", r"&nbsp;\1", text)
+    return mark_safe(text)
+
+
+AUDIT_ACTION_LABELS = {
+    "WEB_LOGIN_SUCCESS": "Connexion réussie",
+    "WEB_LOGOUT": "Déconnexion",
+    "API_LOGIN_SUCCESS": "Connexion depuis l'application mobile",
+    "DEMO_DATA_SEEDED": "Chargement des données de démonstration",
+    "COMPANY_SETTINGS_UPDATED": "Paramètres de l'entreprise modifiés",
+    "CUSTOMER_CREATED": "Fiche client créée",
+    "CUSTOMER_CREDIT_LIMIT_UPDATED": "Plafond de crédit modifié",
+    "PRODUCT_CREATED": "Article ajouté au catalogue",
+    "PRODUCT_UPDATED": "Article du catalogue modifié",
+    "USER_CREATED": "Compte utilisateur créé",
+    "USER_STATUS_TOGGLED": "Compte utilisateur activé ou désactivé",
+    "CHEF_DIRECT_OVERRIDE_INVOICE_AVOIR": "Annulation d'une facture validée (avoir)",
+    "CHEF_DIRECT_OVERRIDE_CUSTOMER_BALANCE": "Régularisation d'un encours client",
+    "DELIVERY_STATUS_UPDATED": "Statut de livraison modifié",
+    "PARTNER_SETTLEMENT_RECORDED": "Reversement transporteur enregistré",
+    "CASH_SESSION_OPENED": "Caisse ouverte",
+    "CASH_SESSION_CLOSED": "Caisse clôturée",
+    "INVOICE_VALIDATED_IN_CAISSE": "Facture encaissée en caisse",
+    "CREDIT_SETTLEMENT_RECORDED": "Règlement crédit enregistré",
+    "BANK_TRANSFER_CONFIRMED": "Virement bancaire confirmé",
+    "STOCK_SUPPLIER_ENTRY": "Entrée fournisseur enregistrée",
+    "STOCK_INVENTORY_ADJUSTMENT": "Régularisation d'inventaire",
+    "INVOICE_CREATED": "Facture émise",
+    "INVOICE_CANCELLED": "Facture annulée",
+}
+
+AUDIT_ROLE_LABELS = {
+    "FACTURIER": "Facturier",
+    "CAISSIER": "Caissier",
+    "GESTIONNAIRE_STOCK": "Gestionnaire de stock",
+    "ADMIN": "Administrateur",
+    "CHEF_ENTREPRISE": "Chef d'entreprise",
+    "SYSTEM": "Système",
+}
+
+AUDIT_ENTITY_LABELS = {
+    "User": "Utilisateur",
+    "Customer": "Client",
+    "Product": "Article",
+    "Invoice": "Facture",
+    "Payment": "Règlement",
+    "CashSession": "Session de caisse",
+    "Delivery": "Livraison",
+    "PartnerSettlement": "Reversement",
+    "CompanySettings": "Entreprise",
+    "StockMovement": "Mouvement de stock",
+    "System": "Système",
+}
+
+AUDIT_KEY_LABELS = {
+    "full_name": "Nom", "type": "Catégorie", "credit_limit": "Plafond", "credit_allowed": "Crédit autorisé",
+    "invoices": "Factures", "customer": "Client", "old_balance": "Ancien encours", "new_balance": "Nouvel encours",
+    "status": "Statut", "amount": "Montant", "invoice_number": "Facture", "reason": "Motif", "unit_price": "Prix",
+    "alert_threshold": "Seuil", "quantity": "Quantité", "role": "Rôle", "is_active": "Actif", "username": "Identifiant",
+    "restock": "Remise en stock", "balance_due": "Reste dû", "paid_amount": "Réglé", "method": "Mode",
+}
+
+
+@register.filter
+def audit_action(code):
+    code = str(code or "")
+    return AUDIT_ACTION_LABELS.get(code, code.replace("_", " ").capitalize())
+
+
+@register.filter
+def audit_role(code):
+    code = str(code or "")
+    return AUDIT_ROLE_LABELS.get(code, code.replace("_", " ").capitalize() if code else "—")
+
+
+@register.filter
+def audit_entity(code):
+    code = str(code or "")
+    return AUDIT_ENTITY_LABELS.get(code, code or "—")
+
+
+def _fmt_detail_value(v):
+    if isinstance(v, bool):
+        return "Oui" if v else "Non"
+    if v is None or v == "":
+        return "—"
+    if isinstance(v, dict):
+        return ", ".join(f"{AUDIT_KEY_LABELS.get(k, k)} : {_fmt_detail_value(x)}" for k, x in v.items())
+    if isinstance(v, (list, tuple)):
+        return ", ".join(_fmt_detail_value(x) for x in v)
+    return str(v)
+
+
+@register.filter
+def audit_details(values):
+    """Rend un dictionnaire d'audit lisible : {'invoices': 10} -> 'Factures : 10'."""
+    if not values:
+        return "—"
+    if isinstance(values, str):
+        import json, ast
+        try:
+            values = json.loads(values)
+        except Exception:
+            try:
+                values = ast.literal_eval(values)
+            except Exception:
+                return values
+    if isinstance(values, dict):
+        return " · ".join(f"{AUDIT_KEY_LABELS.get(k, str(k).replace('_', ' ').capitalize())} : {_fmt_detail_value(v)}" for k, v in values.items()) or "—"
+    return _fmt_detail_value(values)

@@ -26,13 +26,14 @@
       <input type="hidden" name="operation" value="CREDIT_NOTE_CANCEL">
       <div>
         <label class="field-label">Facture validée</label>
-        <select name="target_id" required class="input-field text-xs">
+        <select name="target_id" id="ovr-invoice" required class="input-field text-xs">
           {% for inv in validated_invoices %}
-          <option value="{{ inv.id }}">{{ inv.invoice_number }} — {{ inv.customer.full_name }} ({{ inv.total_amount|fcfa }})</option>
+          <option value="{{ inv.id }}" data-name="{{ inv.customer.full_name|client_name|tight_name }}" data-amount="{{ inv.total_amount|fcfa }}">{{ inv.invoice_number }} — {{ inv.customer.full_name|client_name|tight_name }}</option>
           {% empty %}
           <option value="" disabled selected>Aucune facture validée disponible</option>
           {% endfor %}
         </select>
+        <div id="ovr-invoice-meta" class="mt-1.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface-subtle px-3 py-2 text-xs"><span id="ovr-invoice-client" class="font-medium text-ink"></span><span class="text-ink-muted tabular-nums">Montant : <strong id="ovr-invoice-amount" class="font-semibold text-ink"></strong></span></div>
       </div>
       <label class="flex items-center gap-2.5 rounded-lg border border-line bg-surface-subtle p-3 cursor-pointer select-none text-xs text-ink-secondary">
         <input type="checkbox" name="restock" checked class="h-4 w-4 rounded border-line-strong text-accent focus:ring-accent/30">
@@ -64,13 +65,14 @@
       <input type="hidden" name="operation" value="ADJUST_BALANCE">
       <div>
         <label class="field-label">Client entreprise</label>
-        <select name="target_id" required class="input-field text-xs">
+        <select name="target_id" id="ovr-customer" required class="input-field text-xs">
           {% for c in credit_customers %}
-          <option value="{{ c.id }}">{{ c.full_name }} (Encours actuel : {{ c.current_balance|fcfa }})</option>
+          <option value="{{ c.id }}" data-balance="{{ c.current_balance|fcfa }}">{{ c.full_name|client_name|tight_name }}</option>
           {% empty %}
           <option value="" disabled selected>Aucun compte entreprise actif</option>
           {% endfor %}
         </select>
+        <div id="ovr-customer-meta" class="mt-1.5 flex items-center justify-between gap-2 rounded-lg border border-line bg-surface-subtle px-3 py-2 text-xs"><span class="text-ink-muted">Encours actuel</span><strong id="ovr-customer-balance" class="font-semibold text-ink tabular-nums"></strong></div>
       </div>
       <div>
         <label class="field-label">Nouvel encours exact (FCFA)</label>
@@ -88,4 +90,34 @@
     </form>
   </div>
 </section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  function sync() {
+    const inv = document.getElementById('ovr-invoice');
+    if (inv && inv.options.length) {
+      const o = inv.options[inv.selectedIndex];
+      const meta = document.getElementById('ovr-invoice-meta');
+      const ok = o && o.dataset.amount;
+      meta.classList.toggle('hidden', !ok);
+      if (ok) {
+        document.getElementById('ovr-invoice-client').textContent = o.dataset.name || '';
+        document.getElementById('ovr-invoice-amount').textContent = o.dataset.amount || '';
+      }
+    }
+    const c = document.getElementById('ovr-customer');
+    if (c && c.options.length) {
+      const o = c.options[c.selectedIndex];
+      const meta = document.getElementById('ovr-customer-meta');
+      const ok = o && o.dataset.balance;
+      meta.classList.toggle('hidden', !ok);
+      if (ok) document.getElementById('ovr-customer-balance').textContent = o.dataset.balance;
+    }
+  }
+  document.addEventListener('change', (e) => { if (e.target.id === 'ovr-invoice' || e.target.id === 'ovr-customer') sync(); });
+  sync();
+})();
+</script>
 {% endblock %}

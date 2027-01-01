@@ -31,7 +31,7 @@
           <label for="customer-select" class="field-label">Client</label>
           <select id="customer-select" name="customer_id" required onchange="updateCustomerMeta()" class="input-field">
             {% for c in customers %}
-            <option value="{{ c.id }}" data-type="{{ c.get_type_display }}" data-credit="{% if c.credit_allowed %}{{ c.available_credit|fcfa }}{% endif %}" data-limit="{% if c.credit_allowed %}{{ c.credit_limit|fcfa }}{% endif %}">{{ c.full_name }}</option>
+            <option value="{{ c.id }}" data-type="{{ c.get_type_display }}" data-credit="{% if c.credit_allowed %}{{ c.available_credit|fcfa }}{% endif %}" data-limit="{% if c.credit_allowed %}{{ c.credit_limit|fcfa }}{% endif %}">{{ c.full_name|client_name|tight_name }}</option>
             {% endfor %}
           </select>
           <div id="customer-meta-bar" class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface-subtle px-3 py-2 text-xs text-ink-secondary">
@@ -51,7 +51,7 @@
           </div>
           <div class="relative">
             <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input id="product-search" type="search" name="q" placeholder="Rechercher par nom ou référence (ciment, fer, SKU…)"
+            <input id="product-search" type="search" name="q" placeholder="Nom ou référence d'article…"
                    hx-get="{% url 'product_search_partial' %}"
                    hx-trigger="keyup changed delay:200ms, focus"
                    hx-target="#search-results"
@@ -165,8 +165,8 @@
               <div class="font-mono text-xs font-medium text-ink">{{ inv.invoice_number }}</div>
               <div class="text-[11px] text-ink-muted tabular-nums mt-0.5">{{ inv.created_at|date_lome:"short" }}</div>
             </td>
-            <td class="min-w-[140px]">
-              <div class="font-medium text-ink leading-snug">{{ inv.customer.full_name }}</div>
+            <td>
+              <div class="font-medium text-ink leading-snug">{{ inv.customer.full_name|client_name|tight_name }}</div>
             </td>
             <td class="text-right tabular-nums font-medium whitespace-nowrap">{{ inv.total_amount|fcfa }}</td>
             <td class="whitespace-nowrap">
@@ -206,7 +206,7 @@
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="font-mono text-xs font-medium text-ink">{{ inv.invoice_number }}</div>
-            <div class="text-sm font-medium text-ink leading-snug mt-0.5">{{ inv.customer.full_name }}</div>
+            <div class="text-sm font-medium text-ink leading-snug mt-0.5">{{ inv.customer.full_name|client_name|tight_name }}</div>
             <div class="text-xs text-ink-muted tabular-nums">{{ inv.created_at|date_lome:"short" }}</div>
           </div>
           <div class="text-right shrink-0">
@@ -359,30 +359,36 @@ function renderCart() {
     const p = prodMap[id];
     const lineTotal = q * parseFloat(p.price);
     const row = document.createElement('div');
-    row.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3.5 py-2.5';
+    row.className = 'px-3.5 py-3';
     row.innerHTML = `
       <input type="hidden" name="product_id[]" value="${p.id}">
-      <div class="min-w-0 flex-1">
-        <div class="text-[13px] font-medium text-ink leading-snug">${p.name}</div>
-        <div class="text-xs text-ink-muted tabular-nums">${fmtFcfa(parseFloat(p.price))} / ${p.unit} · Dispo : ${parseFloat(p.stock)}</div>
-      </div>
-      <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
-        <div class="inline-flex items-center rounded-md border border-line-strong bg-surface">
-          <button type="button" onclick="stepCartQty('${p.id}', -1)" class="px-2 py-1 text-xs text-ink-secondary hover:bg-surface-muted" aria-label="Diminuer">−</button>
-          <input type="number" name="quantity[]" value="${q}" min="0.5" max="${p.stock}" step="any"
-                 onchange="updateCartQty('${p.id}', this.value)"
-                 class="w-14 border-x border-line px-1.5 py-1 text-xs font-medium text-center tabular-nums focus:outline-none">
-          <button type="button" onclick="stepCartQty('${p.id}', 1)" class="px-2 py-1 text-xs text-ink-secondary hover:bg-surface-muted" aria-label="Augmenter">+</button>
-        </div>
-        <span class="text-[13px] font-semibold text-ink w-24 text-right tabular-nums">${fmtFcfa(lineTotal)}</span>
-        <button type="button" onclick="removeCartLine('${p.id}')" class="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-[#FEF2F2] hover:text-[#B42318] transition-colors" aria-label="Retirer">
+      <div class="flex items-start justify-between gap-3">
+        <div class="text-[13px] font-medium text-ink leading-snug">${tightName(p.name)}</div>
+        <button type="button" onclick="removeCartLine('${p.id}')" class="-mr-1.5 -mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-[#FEF2F2] hover:text-[#B42318] transition-colors" aria-label="Retirer l'article">
           <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
+      </div>
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div class="text-xs text-ink-muted tabular-nums">${fmtFcfa(parseFloat(p.price))} / ${p.unit}<span class="mx-1.5 text-line-strong">·</span>Dispo : ${parseFloat(p.stock)}</div>
+        <div class="flex items-center gap-3 ml-auto">
+          <div class="inline-flex items-center rounded-md border border-line-strong bg-surface">
+            <button type="button" onclick="stepCartQty('${p.id}', -1)" class="px-2.5 py-1 text-xs text-ink-secondary hover:bg-surface-muted" aria-label="Diminuer la quantité">−</button>
+            <input type="number" name="quantity[]" value="${q}" min="0.5" max="${p.stock}" step="any"
+                   onchange="updateCartQty('${p.id}', this.value)" aria-label="Quantité"
+                   class="w-12 border-x border-line px-1 py-1 text-xs font-medium text-center tabular-nums focus:outline-none">
+            <button type="button" onclick="stepCartQty('${p.id}', 1)" class="px-2.5 py-1 text-xs text-ink-secondary hover:bg-surface-muted" aria-label="Augmenter la quantité">+</button>
+          </div>
+          <span class="text-[13px] font-semibold text-ink min-w-[5.5rem] text-right tabular-nums">${fmtFcfa(lineTotal)}</span>
+        </div>
       </div>
     `;
     container.appendChild(row);
   }
   recalcTotals();
+}
+function tightName(name) {
+  const esc = String(name || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  return esc.replace(/\(([^()]*)\)/g, (m, inner) => '(' + inner.replace(/ /g, '&nbsp;') + ')');
 }
 </script>
 {% endblock %}

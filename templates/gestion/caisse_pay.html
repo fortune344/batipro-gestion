@@ -32,7 +32,7 @@
             {{ invoice.status|short_status }}
           </span>
         </div>
-        <p class="panel-subtitle mt-1">{{ invoice.customer.full_name }} · {{ invoice.customer.get_type_display }} · Établie le {{ invoice.created_at|date_lome:"short" }} par {{ invoice.created_by.full_name|clean_name }}</p>
+        <p class="panel-subtitle mt-1">{{ invoice.customer.full_name|client_name|tight_name }} · {{ invoice.customer.get_type_display }} · Établie le {{ invoice.created_at|date_lome:"short" }} par {{ invoice.created_by.full_name|clean_name }}</p>
       </div>
     </div>
 

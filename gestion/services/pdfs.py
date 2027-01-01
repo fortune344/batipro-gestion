@@ -35,6 +35,10 @@ SHORT_STATUS = {
 }
 
 
+def _client_name(full_name: str) -> str:
+    return re.sub(r"\s*\((?:passage|comptoir|standard)\)\s*$", "", str(full_name or ""), flags=re.I).strip()
+
+
 def _clean_name(full_name: str) -> str:
     return re.sub(r"\s*\([^)]*\)\s*$", "", str(full_name or "")).strip()
 
@@ -173,7 +177,7 @@ def build_invoice_pdf(invoice, page_format: str = "A4") -> bytes:
 
     cust = invoice.customer
     story.append(_info_box(
-        f"<b><font color='#181715'>Client :</font></b> {cust.full_name} ({cust.get_type_display()})<br/>"
+        f"<b><font color='#181715'>Client :</font></b> {_client_name(cust.full_name)}<br/><font size='8' color='#6B6760'>Type : {cust.get_type_display()}</font><br/>"
         f"Tél. : {cust.phone or '—'} · Adresse : {cust.address or '—'}<br/>"
         f"Établie par : {_clean_name(invoice.created_by.full_name)}",
         w,
@@ -276,7 +280,7 @@ def build_receipt_and_exit_slip_pdf(invoice, payment=None) -> bytes:
         ),
         Spacer(1, 4 * mm),
         _info_box(
-            f"<b><font color='#181715'>Client :</font></b> {invoice.customer.full_name}<br/>"
+            f"<b><font color='#181715'>Client :</font></b> {_client_name(invoice.customer.full_name)}<br/>"
             f"<b><font color='#181715'>{pay_line}</font></b>{ref_line}<br/>"
             f"Total : {fmt_fcfa(invoice.total_amount)} · Réglé : {fmt_fcfa(invoice.paid_amount)} · Reste dû : <b>{fmt_fcfa(invoice.balance_due)}</b>",
             w,
@@ -340,7 +344,7 @@ def build_delivery_note_pdf(delivery) -> bytes:
         ),
         Spacer(1, 5 * mm),
         _info_box(
-            f"<b><font color='#181715'>Destinataire :</font></b> {inv.customer.full_name}<br/>"
+            f"<b><font color='#181715'>Destinataire :</font></b> {_client_name(inv.customer.full_name)}<br/>"
             f"<b><font color='#181715'>Chantier :</font></b> {delivery.delivery_address} · Contact : {delivery.site_contact}<br/>"
             f"<b><font color='#181715'>Transporteur :</font></b> {delivery.partner.name} ({delivery.partner.contact_phone or '—'})",
             w,
@@ -408,7 +412,7 @@ def build_customer_statement_pdf(customer) -> bytes:
         ),
         Spacer(1, 5 * mm),
         _info_box(
-            f"<b><font color='#181715'>Client :</font></b> {customer.full_name} ({customer.get_type_display()})<br/>"
+            f"<b><font color='#181715'>Client :</font></b> {_client_name(customer.full_name)}<br/><font size='8' color='#6B6760'>Type : {customer.get_type_display()}</font><br/>"
             f"Tél. : {customer.phone or '—'} · Adresse : {customer.address or '—'} · Contact : {customer.manager_name or '—'}<br/>"
             f"Crédit disponible : <b><font color='#157347'>{fmt_fcfa(customer.available_credit)}</font></b>",
             w,
@@ -500,7 +504,7 @@ def build_cash_closing_pdf(session) -> bytes:
         prows.append([
             timezone.localtime(p.paid_at, LOME_TZ).strftime("%H:%M"),
             Paragraph(f"<font name='Courier' size='7.5'>{p.invoice.invoice_number}</font>", st["cell"]),
-            Paragraph(p.invoice.customer.full_name, st["cell"]),
+            Paragraph(_client_name(p.invoice.customer.full_name), st["cell"]),
             p.get_method_display(),
             p.transaction_ref or "—",
             fmt_fcfa(p.amount),
@@ -551,7 +555,7 @@ def build_transport_commissions_pdf(partner, deliveries, period_start, period_en
         rows.append([
             d.scheduled_date.strftime("%d/%m/%Y"),
             d.invoice.invoice_number,
-            Paragraph(d.invoice.customer.full_name, st["cell"]),
+            Paragraph(_client_name(d.invoice.customer.full_name), st["cell"]),
             fmt_fcfa(d.fee_billed_to_client),
             f"{(d.partner_rate_snapshot * 100):.0f} %",
             fmt_fcfa(d.partner_commission_amount),
@@ -615,7 +619,7 @@ def export_commissions_xlsx(partner, deliveries, period_start, period_end) -> by
         ws.append([
             d.scheduled_date.strftime("%d/%m/%Y"),
             d.invoice.invoice_number,
-            d.invoice.customer.full_name,
+            _client_name(d.invoice.customer.full_name),
             d.delivery_address,
             d.get_status_display(),
             float(d.fee_billed_to_client),

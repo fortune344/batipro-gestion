@@ -293,7 +293,7 @@ def facturation_view(request):
     customers = Customer.objects.filter(is_active=True).order_by("type", "full_name")
     products = Product.objects.select_related("category").filter(is_active=True).order_by("name")
     partners = DeliveryPartner.objects.filter(is_active=True)
-    recent_invoices = Invoice.objects.select_related("customer", "created_by", "delivery__partner").prefetch_related("items")[:25]
+    recent_invoices = Invoice.objects.select_related("customer", "created_by", "delivery__partner").prefetch_related("items").order_by("-created_at", "-invoice_number")[:25]
 
     products_json = json.dumps([
         {
@@ -584,6 +584,7 @@ def stocks_view(request):
 
     return render(request, "gestion/stocks.html", {
         "products": products,
+        "all_products": list(Product.objects.select_related("category").filter(is_active=True).order_by("name")),
         "low_stock_count": len(low_stock),
         "stock_value": stock_value,
         "movements": movements,
